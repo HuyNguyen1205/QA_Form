@@ -2222,8 +2222,23 @@
     loadB();
   }
 
+  /* 06/12/2026: Chem Lab — o "SSCC / Batch Code" chia 2 hang: SSCC mau luu (tren) / Batch (duoi).
+     Van luu 1 gia tri "SSCC: 033\n63400140F1" (in, xuat Excel, keo chon giu nguyen); Truy xuat so tung dong nen tra Batch khong phu thuoc SSCC. */
+  const splitSB = v => { const s = String(v || ""), m = /^\s*SSCC:?\s*([^\n]*)\n([\s\S]*)$/i.exec(s); return m ? [m[1].trim(), m[2].trim()] : ["", s.trim()]; };
+  function ssccBatchInput(key, t, c, row, k, i, lbl, redraw, multi) {
+    const [s0, b0] = splitSB(row[k]);
+    const mk = (part, v, ph) => { const x = h("input", { type: "text", maxlength: "60", "aria-label": (part === "s" ? "SSCC" : "Batch Code") + " – " + (t.rowLabel || "dòng") + " " + (i + 1),
+      placeholder: D.edit ? ph : "", class: "sb-" + part }); x.value = v; x.disabled = !D.edit;
+      x.dataset.tbl = key; x.dataset.row = String(i); x.dataset.col = k; x.dataset.gk = key; x.dataset.ri = String(i); return x; };
+    const s = mk("s", s0, "SSCC"), b = mk("b", b0, "Batch");
+    const sync = () => { const sv = s.value.trim(), bv = b.value.trim(); row[k] = sv ? "SSCC: " + sv.replace(/^SSCC:?\s*/i, "") + "\n" + bv : bv; dirty(); recalc(); };
+    s.addEventListener("input", sync); b.addEventListener("input", sync);
+    if (!multi) b.addEventListener("paste", e => pasteGrid(e, key, t.cols, i, c.k, redraw));
+    return h("div", { class: "sb-cell" }, s, b);
+  }
   function gridInput(key, t, c, row, k, i, j, redraw, multi) {
     const lbl = c.vi + (multi && c.rep ? " (" + ((t.repLabels || [])[j - 1] || "lần " + j) + ")" : "") + " – " + (t.rowLabel || "dòng") + " " + (i + 1);
+    if (c.k === "batch" && /^SSCC/.test(c.vi)) return ssccBatchInput(key, t, c, row, k, i, lbl, redraw, multi);
     let inp;
     if (c.type === "yn") inp = h("select", { "aria-label": lbl }, [["", "–"], ["Y", "Y"], ["N", "N"]].map(o => h("option", { value: o[0] }, o[1])));
     else if (c.type === "sel") {
