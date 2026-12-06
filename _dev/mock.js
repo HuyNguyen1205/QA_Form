@@ -84,7 +84,7 @@
       const n = db.subs.filter(s => s.doc_no.startsWith(pre)).length;
       const data = f.kind === "grid" ? Core.blankGrid(f) : f.kind === "record" ? { rows: [{}], qrows: [{}], std: {}, startNo: 0, extra: {} } : { values: {}, extra: {} };
       const s = { id: ++db.seq, doc_no: pre + String(n + 1).padStart(2, "0"), form_code: f.code, form_version: f.version, work_date: header.date, date_to: null, shift: header.shift || null,
-        header, data, status: "draft", revision: 1, ng_count: 0, she_ng_count: 0, created_by: u.id, created_by_name: u.name, created_at: now(), edit_count: 0 };
+        header, data, status: "draft", revision: 0, ng_count: 0, she_ng_count: 0, created_by: u.id, created_by_name: u.name, created_at: now(), edit_count: 0 };
       s.result = evalOf(s); ev(s, "create"); db.subs.push(s); save(db);
       return { id: s.id, doc_no: s.doc_no };
     }
@@ -115,7 +115,7 @@
       } else if (act === "reopen") { Object.assign(s, { status: "draft" }); s.revision++; ev(s, "reopen", b.reason);
       } else if (act === "cancel") { s.deleted_at = now(); s.status_before = s.status; ev(s, "cancel", b.reason);
       } else if (act === "copy") {
-        const c = JSON.parse(JSON.stringify(s)); Object.assign(c, { id: ++db.seq, doc_no: s.doc_no + "-C" + db.seq, status: "draft", revision: 1, created_by: u.id, created_by_name: u.name,
+        const c = JSON.parse(JSON.stringify(s)); Object.assign(c, { id: ++db.seq, doc_no: s.doc_no + "-C" + db.seq, status: "draft", revision: 0, created_by: u.id, created_by_name: u.name,
           created_at: now(), submitted_by: null, submitted_at: null, approved_at: null, events: [] }); ev(c, "copy"); db.subs.push(c); save(db); return { id: c.id, doc_no: c.doc_no };
       } else err(501, "Bản giả lập chưa hỗ trợ: " + act);
       save(db); return { ok: true };
