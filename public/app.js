@@ -848,7 +848,7 @@
      -> chon san nhom Lab; moi phieu MOI lap (khi con banner) duoc dien dong dau: Tuan, Ngay thuc hien, Mo ta mau, Batch code, Ngay san xuat */
   function kqStart(qsStr) {
     const p = new URLSearchParams(qsStr), q = {};
-    ["lab", "batch", "sscc", "pdate", "d", "wk", "desc", "code", "name", "recipe"].forEach(k => { q[k] = (p.get(k) || "").trim(); });
+    ["lab", "batch", "sscc", "po", "pdate", "d", "wk", "desc", "code", "name", "recipe"].forEach(k => { q[k] = (p.get(k) || "").trim(); });
     S.kq = q.batch ? q : null;
     if (S.kq) sessionStorage.setItem("qaf_kq", JSON.stringify(S.kq)); else sessionStorage.removeItem("qaf_kq");
     if (S.kq && (S.groups || []).some(g => g.id === q.lab)) S.grp = q.lab;
@@ -861,13 +861,13 @@
     const g = ((S.groups || []).find(x => x.id === q.lab) || {}).vi || q.lab;
     return h("div", { class: "alert alert-info kq-banner" },
       h("div", null, h("b", null, "Nhập kết quả lô " + q.batch), q.sscc ? " (SSCC " + q.sscc + ")" : "", " · ", g,
-        h("div", { class: "muted" }, ["Mô tả mẫu: " + (q.desc || "—"), "Ngày sản xuất: " + (q.pdate || "—"), "Ngày thực hiện: " + q.d, "Tuần " + q.wk].join(" · ")),
+        h("div", { class: "muted" }, ["Mô tả mẫu: " + (q.desc || "—"), "PO: " + (q.po || "—"), "Ngày sản xuất: " + (q.pdate || "—"), "Ngày thực hiện: " + q.d, "Tuần " + q.wk].join(" · ")),
         h("div", { class: "muted" }, "Chọn biểu mẫu bên trên — phiếu mới sẽ tự điền các thông tin này vào dòng đầu.")),
       h("button", { class: "btn btn-sm", type: "button", onclick: kqClear }, icon("x"), "Bỏ"));
   }
   function kqFill(doc) {
     const q = S.kq; if (!q || doc.form.kind !== "grid") return 0;
-    const V = { wk: q.wk, d: q.d, desc: q.desc, batch: q.sscc ? "SSCC: " + q.sscc + "\n" + q.batch : q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };   // Batch code: dong SSCC mau luu o tren
+    const V = { wk: q.wk, d: q.d, desc: q.desc, po: q.po, batch: q.sscc ? "SSCC: " + q.sscc + "\n" + q.batch : q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };   // Batch code: dong SSCC mau luu o tren
     let n = 0;
     for (const f of doc.form.fields || []) if (f.k === "batch" && f.type !== "date" && !doc.data.extra[f.k]) { doc.data.extra[f.k] = q.batch; n++; }
     const t0 = (doc.form.tables || [])[0], r0 = t0 && (doc.data[t0.key] || [])[0];
