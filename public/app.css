@@ -716,6 +716,10 @@ table.cf-tbl td.ctr, table.cf-tbl th.ctr { text-align: center; }
 @media (max-width: 600px) { .wrap { width: calc(100% - 16px); } }
 /* Batch code co the 2 dong (SSCC: ... / batch) */
 table.rec td textarea.autogrow.ml { white-space: pre-wrap; }
+/* 06/12/2026: Chem Lab — tieu de "SSCC / Batch Code" 2 dong; o Batch 2 dong (SSCC tren, Batch duoi) co duong ke giua */
+table.rec.grid th.col-batch { white-space: pre-line; }
+table.rec td textarea.autogrow.ml { line-height: 18px; padding-block: 4px; }
+table.rec td textarea.autogrow.ml.two { background: linear-gradient(currentColor, currentColor) no-repeat center 22px / 86% 1px; }
 /* nhan an (.vh, position:absolute) trong bang phai nam trong khung cuon cua bang, khong keo gian ca trang tren dien thoai */
 .tbl-paper, .sheet-scroll { position: relative; }
 /* o chon bieu mau: ten dai khong lam tran trang tren dien thoai */

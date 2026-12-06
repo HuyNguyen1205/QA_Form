@@ -2231,7 +2231,7 @@
       inp = h("select", { "aria-label": lbl, title: c.hint || null }, [h("option", { value: "" }, "–")].concat(opts.map(o => h("option", { value: o }, o))));
     }
     else if (c.type === "chk") inp = h("input", { type: "checkbox", class: "tick", "aria-label": lbl });
-    else if (FREE_COL(c)) { inp = autoTa({ "aria-label": lbl, placeholder: "" }, { nl: c.k === "batch" }); if (c.k === "batch") inp.classList.add("ml"); }
+    else if (FREE_COL(c)) { inp = autoTa({ "aria-label": lbl, placeholder: "" }, { nl: c.k === "batch" }); if (c.k === "batch") { inp.classList.add("ml"); const two = () => inp.classList.toggle("two", /\n\s*\S/.test(inp.value)); inp.addEventListener("input", two); setTimeout(two, 0); } }
     else inp = h("input", { type: "text", inputmode: c.type === "num" ? "decimal" : "text", "aria-label": lbl, title: c.hint || null, maxlength: "60",
       placeholder: !D.edit ? "" : c.ph ? c.ph.replace("{r}", String(i + 1)) : c.type === "hhmm" ? "hh:mm" : c.type === "date" ? "dd/mm/yyyy" : c.type === "cfu" ? "số, <10, -" : "" });
     if (c.type === "chk") inp.checked = !!row[k]; else inp.value = row[k] || "";
