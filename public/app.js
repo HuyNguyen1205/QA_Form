@@ -869,9 +869,7 @@
     const q = S.kq; if (!q || doc.form.kind !== "grid") return 0;
     const V = { wk: q.wk, d: q.d, desc: q.desc, po: q.po, batch: q.sscc ? "SSCC: " + q.sscc + "\n" + q.batch : q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };   // Batch code: dong SSCC mau luu o tren
     if (q.lab === "micro") {                                 // 06/12/2026: Micro (F033 / F171): Sample Name = tien to + Recipe nhu Chem Lab; SSCC / Time de nguoi dung nhap
-      V.name = q.desc;
-      const pre = String(q.desc || "").slice(0, 2).toUpperCase(), PT = { FD: ["FG Powder", "FGs"], GC: ["FG Powder", "FGs"], RC: ["FG Powder", "FGs"], LQ: ["FG Liquid", "Liquid FGs"], CO: ["FG Oil", ""] }[pre];
-      if (PT) { V.point = PT[0]; if (PT[1]) V.ptype = PT[1]; }
+      V.name = q.desc; V.sdate = q.pdate;                    // Sampling date = MFG cua mau luu; PO lay nhu Chem Lab
     }
     let n = 0;
     for (const f of doc.form.fields || []) if (f.k === "batch" && f.type !== "date" && !doc.data.extra[f.k]) { doc.data.extra[f.k] = q.batch; n++; }

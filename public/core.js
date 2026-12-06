@@ -314,7 +314,8 @@
   }
   function limFor(c, row, getv) {
     let L = c.lim;
-    if (c.limBy) L = (c.limBy.map || {})[String((row || {})[c.limBy.col] || "").trim()];
+    if (c.limBy) { let kv = String((row || {})[c.limBy.col] || "").trim(); if (c.limBy.pre) kv = kv.toUpperCase().split(/[-\s_]/)[0];   // pre: theo tien to (FD-400 -> FD)
+      L = (c.limBy.map || {})[kv]; }
     if (!L) return null;
     const o = {};
     for (const k of ["min", "max", "lt", "gt"]) {
