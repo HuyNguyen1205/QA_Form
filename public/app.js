@@ -868,12 +868,17 @@
   function kqFill(doc) {
     const q = S.kq; if (!q || doc.form.kind !== "grid") return 0;
     const V = { wk: q.wk, d: q.d, desc: q.desc, po: q.po, batch: q.sscc ? "SSCC: " + q.sscc + "\n" + q.batch : q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };   // Batch code: dong SSCC mau luu o tren
+    if (q.lab === "micro") {                                 // 06/12/2026: Micro (F033 / F171): Sample Name = tien to + Recipe nhu Chem Lab; SSCC / Time de nguoi dung nhap
+      V.name = q.desc;
+      const pre = String(q.desc || "").slice(0, 2).toUpperCase(), PT = { FD: ["FG Powder", "FGs"], GC: ["FG Powder", "FGs"], RC: ["FG Powder", "FGs"], LQ: ["FG Liquid", "Liquid FGs"], CO: ["FG Oil", ""] }[pre];
+      if (PT) { V.point = PT[0]; if (PT[1]) V.ptype = PT[1]; }
+    }
     let n = 0;
     for (const f of doc.form.fields || []) if (f.k === "batch" && f.type !== "date" && !doc.data.extra[f.k]) { doc.data.extra[f.k] = q.batch; n++; }
     const t0 = (doc.form.tables || [])[0], r0 = t0 && (doc.data[t0.key] || [])[0];
     if (r0) for (const c of t0.cols) {
       const v = V[c.k]; if (!v || c.rep || String(r0[c.k] || "").trim()) continue;
-      if (!["text", "date", "num"].includes(c.type)) continue;
+      if (!["text", "date", "num"].includes(c.type) && !(c.type === "sel" && (c.options || []).includes(v))) continue;
       r0[c.k] = v; n++;
     }
     return n;
@@ -2236,6 +2241,23 @@
     if (!multi) b.addEventListener("paste", e => pasteGrid(e, key, t.cols, i, c.k, redraw));
     return h("div", { class: "sb-cell" }, s, b);
   }
+  /* 06/12/2026: Micro — CFU/g tu tinh khi nhap Colonies counted (hoac Dilution factor): cot cfu co auto {n, d}.
+     CFU/g = Colonies counted x 10^(-dilution): hang -1 -> x10, hang -2 -> x100; Colonies = 0 -> "<10" / "<100". Van sua tay duoc. */
+  function cfuOf(n, d) {
+    const nn = String(n ?? "").trim().replace(",", "."), dd = String(d ?? "").trim().replace(",", ".").replace(/^10\^/, "");
+    if (nn === "" || isNaN(+nn) || dd === "" || isNaN(+dd)) return null;
+    const f = Math.pow(10, Math.abs(+dd));
+    return +nn === 0 ? "<" + f : String(Math.round(+nn * f * 1000) / 1000);
+  }
+  function autoCfu(key, t, row, i, c, k) {
+    const suf = k.slice(c.k.length);
+    for (const cc of t.cols) {
+      if (cc.type !== "cfu" || !cc.auto || (cc.auto.n !== c.k && cc.auto.d !== c.k)) continue;
+      const v = cfuOf(row[cc.auto.n + suf], row[cc.auto.d + suf]); if (v === null) continue;
+      const tk = cc.k + suf; row[tk] = v;
+      const el = document.querySelector('[data-tbl="' + key + '"][data-row="' + i + '"][data-col="' + tk + '"]'); if (el) el.value = v;
+    }
+  }
   function gridInput(key, t, c, row, k, i, j, redraw, multi) {
     const lbl = c.vi + (multi && c.rep ? " (" + ((t.repLabels || [])[j - 1] || "lần " + j) + ")" : "") + " – " + (t.rowLabel || "dòng") + " " + (i + 1);
     if (c.k === "batch" && /^SSCC/.test(c.vi)) return ssccBatchInput(key, t, c, row, k, i, lbl, redraw, multi);
@@ -2263,6 +2285,7 @@
         row[c.fill.col] = fillMapOf(c)[inp.value];
         const o = inp.closest("tr") && inp.closest("tr").querySelector('[data-col="' + c.fill.col + '"]'); if (o) o.value = row[c.fill.col];
       }
+      autoCfu(key, t, row, i, c, k);
       dirty(); recalc(); });
     if (!multi) inp.addEventListener("paste", e => pasteGrid(e, key, t.cols, i, c.k, redraw));
     if (inp.tagName === "INPUT") autoNow(inp, c.type);
