@@ -2365,12 +2365,12 @@
     const mediaF = (f.fields || []).filter(x => x.media), normalF = (f.fields || []).filter(x => !x.media);
     const mediaTbl = mediaF.length ? (() => {
       const nrow = Math.max(...mediaF.map(x => x.media.row)), ncol = Math.max(...mediaF.map(x => x.media.col));
-      const at = (r, c) => mediaF.find(x => x.media.row === r && x.media.col === c);
+      const at = (r, c, lbl) => mediaF.find(x => x.media.row === r && x.media.col === c && (x.media.part === "label") === !!lbl);
       return h("table", { class: "paper media-tbl" },
         h("thead", null, h("tr", null, h("th", { colspan: String(ncol * 2) }, "Analytical medium"))),
         h("tbody", null, Array.from({ length: nrow }, (_, i) => h("tr", null, [].concat(...Array.from({ length: ncol }, (_, j) => {
-          const x = at(i + 1, j + 1);
-          return [h("th", { scope: "row" }, x ? x.vi + ":" : ""), h("td", null, x ? fld(x) : null)];
+          const x = at(i + 1, j + 1), xl = at(i + 1, j + 1, true);      // xl: o ten moi truong do nguoi dung tu ghi
+          return [h("th", { scope: "row", class: xl ? "free" : null }, xl ? fld(xl) : x ? x.vi + ":" : ""), h("td", null, x ? fld(x) : null)];
         }))))));
     })() : null;
     if (ex.adate && !ex.rdate) plusDaysFrom("adate");

@@ -770,3 +770,9 @@ table.media-tbl td input { width: 110px; min-height: 30px; border: 0; padding: 0
 table.media-tbl thead th { text-align: left; }
 table.media-tbl tbody th { font-style: italic; font-weight: 500; }
 table.media-tbl tbody th:empty { padding: 0; }
+/* o ten moi truong tu ghi + vien ngoai cung ben phai */
+table.media-tbl { border: 1px solid var(--grid); border-collapse: collapse; }
+table.media-tbl th, table.media-tbl td { border: 1px solid var(--grid) !important; }
+table.media-tbl tbody th.free { padding: 0; }
+table.media-tbl tbody th.free input { width: 100%; min-width: 150px; text-align: left; font-style: italic; padding: 0 10px; }
+table.media-tbl tbody th.free input { border: 0; background: transparent; min-height: 30px; color: var(--sheet-ink); font: inherit; font-style: italic; font-weight: 500; }
