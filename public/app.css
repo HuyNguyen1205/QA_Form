@@ -757,3 +757,13 @@ table.rec.grid th:is(.col-name, .col-lot, .col-sscc, .col-time, .col-sdate) { mi
 table.rec.grid td :is([data-col="name"], [data-col="sscc"], [data-col="time"]) { min-width: 64px !important; padding-inline: 3px; font-size: 13px; }
 table.rec.grid td [data-col="lot"] { min-width: 84px !important; padding-inline: 3px; font-size: 13px; }
 table.rec.grid td [data-col="sdate"] { min-width: 84px !important; padding-inline: 3px; font-size: 13px; }
+/* 06/12/2026: Micro F033 / F171 — Analytical information: 2 cot (Analysis Date | Report Date, Analyzed by | Loai phieu) + bang moi truong x Batch 01-03 */
+.grid-foot .gfields.has-media { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 6px 24px; align-items: center; }
+.grid-foot .gfields.has-media > .gft, .grid-foot .gfields.has-media > .media-tbl { grid-column: 1 / -1; }
+.grid-foot .gfields.has-media > .gf .tl { min-width: 100px; }
+table.media-tbl { width: auto; margin-top: 4px; font-size: 14px; }
+table.media-tbl th, table.media-tbl td { padding: 0; }
+table.media-tbl thead th { padding: 4px 10px; }
+table.media-tbl tbody th { text-align: left; font-weight: 600; padding: 2px 10px; white-space: nowrap; }
+table.media-tbl td input { width: 110px; min-height: 30px; border: 0; padding: 0 6px; background: transparent; color: var(--sheet-ink); text-align: center; font: inherit; }
+@media (max-width: 600px) { .grid-foot .gfields.has-media { grid-template-columns: 1fr; } table.media-tbl td input { width: 78px; } }

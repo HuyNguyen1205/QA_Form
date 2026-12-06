@@ -2342,14 +2342,36 @@
         : h("input", { type: "text", inputmode: x.type === "num" ? "decimal" : "text", maxlength: x.type === "text" || !x.type ? "80" : "30", disabled: !D.edit, "aria-label": x.vi,
         placeholder: x.type === "date" ? "dd/mm/yyyy" : x.type === "hhmm" ? "hh:mm" : "", class: "" });
       inp.value = ex[x.k] || ""; if (x.wide) growLater(inp);
-      inp.addEventListener("input", () => { ex[x.k] = x.type === "num" ? inp.value.replace(",", ".") : inp.value; dirty(); recalc(); });
+      inp.addEventListener("input", () => { ex[x.k] = x.type === "num" ? inp.value.replace(",", ".") : inp.value; plusDaysFrom(x.k); dirty(); recalc(); });
       if (!x.wide) autoNow(inp, x.type);
+      if (x.media) { inp.dataset.fk = x.k; return inp; }
+      if (x.plusDays) inp.dataset.fk = x.k;
       const lb = h("label", { class: "gf" + (x.wide ? " gf-wide" : ""), "data-k": "f:" + x.k }, h("span", { class: "tl" + (isNew("field:" + x.k) ? " tpl-new" : "") }, x.vi + (x.unit ? " (" + dispUnit(x.unit) + ")" : "") + ":"), inp);
       paintMark(lb, "extra:" + x.k);
       return lb;
     };
     const doc = D; setTimeout(() => { if (D === doc) recalc(); }, 0);                 // cac o tong chi co sau khi bang da gan vao trang
-    const flds = f.fields && f.fields.length ? h("div", { class: "gfields" }, f.fieldsTitle ? h("b", { class: "gft" }, f.fieldsTitle) : null, f.fields.map(fld)) : null;
+    /* 06/12/2026: o plusDays {from, days} (vd Report Date = Analysis Date + 5): doi o nguon -> tu dien lai (van sua tay duoc) */
+    function plusDaysFrom(srcK) {
+      for (const y of f.fields || []) {
+        if (!y.plusDays || y.plusDays.from !== srcK) continue;
+        const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(ex[srcK] || "").trim()); if (!m) continue;
+        const d = new Date(+m[3], +m[2] - 1, +m[1] + (y.plusDays.days || 0));
+        ex[y.k] = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+        const el = document.querySelector('[data-fk="' + y.k + '"]'); if (el) el.value = ex[y.k];
+      }
+    }
+    // o media {row, col}: bang "Analytical medium x Batch 01 / 02 / 03"
+    const mediaF = (f.fields || []).filter(x => x.media), normalF = (f.fields || []).filter(x => !x.media);
+    const mediaTbl = mediaF.length ? (() => {
+      const ncol = Math.max(...mediaF.map(x => x.media.col)), rows = [];
+      for (const x of mediaF) { let r = rows.find(y => y.l === x.media.row); if (!r) rows.push(r = { l: x.media.row, c: [] }); r.c[x.media.col - 1] = x; }
+      return h("table", { class: "paper media-tbl" },
+        h("thead", null, h("tr", null, h("th", null, "Analytical medium"), Array.from({ length: ncol }, (_, j) => h("th", null, "Batch " + String(j + 1).padStart(2, "0"))))),
+        h("tbody", null, rows.map(r => h("tr", null, h("th", { scope: "row" }, r.l + ":"), Array.from({ length: ncol }, (_, j) => h("td", null, r.c[j] ? fld(r.c[j]) : null))))));
+    })() : null;
+    if (ex.adate && !ex.rdate) plusDaysFrom("adate");
+    const flds = f.fields && f.fields.length ? h("div", { class: "gfields" + (mediaTbl ? " has-media" : "") }, f.fieldsTitle ? h("b", { class: "gft" }, f.fieldsTitle) : null, normalF.map(fld), mediaTbl) : null;
     return h("div", { class: "rec-wrap grid-wrap" }, f.fieldsTop ? h("div", { class: "grid-foot grid-top" }, flds) : null, tables,   // fieldsTop: thong tin san pham o tren bang (Release)
       h("div", { class: "grid-foot" }, tot.length ? h("div", { class: "tots" }, tot) : null, f.fieldsTop ? null : flds),
       f.footNote ? h("div", { class: "foot-note" }, f.footNote.map(x => h("p", null, x))) : null,
