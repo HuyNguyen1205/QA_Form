@@ -1849,7 +1849,18 @@
     return [h("div", { class: "tbl-paper" }, h("table", { class: "paper rec" + (grid ? " grid" : "") + (grid && Core.repN(tdef) > 1 ? " repgrid" : "") }, h("thead", null, top, sub), tb)),
       h("p", { class: "addrow no-print" },
         D.edit ? h("button", { class: "btn btn-sm", type: "button", onclick: () => { if (D.data[key].length >= maxRows) return toast("Tối đa " + maxRows + " dòng.", true); D.data[key].push(grid ? Core.newRow(tdef) : {}); dirty(); draw(); const rowsEl = tb.querySelectorAll('tr[data-k]'); const lastK = rowsEl.length ? rowsEl[rowsEl.length - 1].dataset.k : null; const i = lastK ? tb.querySelector('tr[data-k="' + lastK + '"] input, tr[data-k="' + lastK + '"] textarea, tr[data-k="' + lastK + '"] select') : null; if (i) i.focus(); } },
-          icon("plus"), addLbl) : null,
+          icon("plus"), grid ? addLbl + " (trống)" : addLbl) : null,
+        // 06/12/2026: Nhan ban = them dong moi, chep thong tin mau cua dong cuoi (Sample Name, PO, Batch, SSCC, ngay...) — khong chep ket qua
+        D.edit && grid ? h("button", { class: "btn btn-sm", type: "button", title: "Thêm dòng mới, sao chép thông tin mẫu của dòng trên cùng (không chép kết quả)", onclick: () => {
+          const rows = D.data[key]; if (rows.length >= maxRows) return toast("Tối đa " + maxRows + " dòng.", true);
+          const src = rows[rows.length - 1] || {}, r = Core.newRow(tdef);
+          for (const c of tdef.cols) {
+            if (c.rep || c.k === tdef.noteCol || c.k === "note" || c.formula || c.expr) continue;
+            const info = ["text", "date", undefined].includes(c.type) || (c.type === "sel" && !(c.bad && c.bad.length));
+            if (info && String(src[c.k] || "").trim()) r[c.k] = src[c.k];
+          }
+          rows.push(r); dirty(); draw(); toast("Đã nhân bản dòng " + (rows.length - 1) + " → dòng " + rows.length);
+        } }, icon("copy"), "Nhân bản") : null,
         D.edit && grid && tdef.sapPick ? h("button", { class: "btn btn-sm", type: "button", title: "Chọn Batch + SSCC đầu từ tab SAP, bước nhảy SSCC → tự điền các mẫu", onclick: () => sapPickDlg(key, tdef) }, icon("database"), "Chọn từ SAP") : null,
         h("button", { class: "btn btn-sm btn-ghost", type: "button", onclick: () => copyGrid(key, cols) }, icon("copy"), "Copy bảng"),
         D.edit ? h("span", { class: "muted small" }, grid && Core.repN(tdef) > 1 ? "Mỗi mẫu có " + Core.repN(tdef) + " dòng con (" + ((tdef.repLabels || []).join(" / ") || "lần đo 1 / lần đo 2") + "); ô gộp dòng là thông tin chung của mẫu."

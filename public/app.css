@@ -748,3 +748,12 @@ table.rec.grid td input::placeholder, table.rec.grid td textarea::placeholder { 
 table.rec.grid td.calc, table.rec.grid td.c-photo, table.rec.grid td.c-no { text-align: center; }
 /* bang co dong con: o dang chon to ca cac dong con */
 table.rec.grid.repgrid td.rsel { background: var(--info-bg) !important; }
+/* 06/12/2026: Micro F033 / F171 — cot thong tin mau gon (Sample Name, Batch Code, SSCC / Time), Sampling date vua ngay */
+table.rec.grid th.col-name { width: 64px; }
+table.rec.grid th.col-lot { width: 84px; }
+table.rec.grid th:is(.col-sscc, .col-time) { width: 64px; }
+table.rec.grid th.col-sdate { width: 84px; }
+table.rec.grid th:is(.col-name, .col-lot, .col-sscc, .col-time, .col-sdate) { min-width: 0; font-size: 11.5px; padding-inline: 2px; }
+table.rec.grid td :is([data-col="name"], [data-col="sscc"], [data-col="time"]) { min-width: 64px !important; padding-inline: 3px; font-size: 13px; }
+table.rec.grid td [data-col="lot"] { min-width: 84px !important; padding-inline: 3px; font-size: 13px; }
+table.rec.grid td [data-col="sdate"] { min-width: 84px !important; padding-inline: 3px; font-size: 13px; }

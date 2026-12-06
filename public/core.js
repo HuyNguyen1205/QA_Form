@@ -284,7 +284,7 @@
     const d = { extra: {} };
     for (const f of form.fields || []) if (f.def !== undefined) d.extra[f.k] = String(f.def);    // 10/11/2026: o thong tin co gia tri mac dinh (vd ten thiet bi)
     for (const t of form.tables || [])
-      d[t.key] = Array.isArray(t.preset) && t.preset.length ? t.preset.map(p => newRow(t, p)) : Array.from({ length: Math.max(1, t.rows || 1) }, () => newRow(t));
+      d[t.key] = Array.isArray(t.preset) && t.preset.length ? t.preset.map(p => newRow(t, p)) : [newRow(t)];   // 06/12/2026: phieu moi chi 1 dong; them bang nut Them mau / Nhan ban
     return d;
   }
   /* Dong "co du lieu": co o khac gia tri mac dinh (vd dilution -1/-2) va khac cot cua dong mau san (vd W1 City Water) */
