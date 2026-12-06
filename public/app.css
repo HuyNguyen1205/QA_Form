@@ -780,3 +780,6 @@ table.media-tbl tbody th.free input { border: 0; background: transparent; min-he
 table.media-tbl td, table.media-tbl tbody th:nth-child(3) { width: 140px; min-width: 140px; max-width: 140px; box-sizing: border-box; }
 table.media-tbl td input, table.media-tbl tbody th.free input { width: 100%; min-width: 0; box-sizing: border-box; }
 @media (max-width: 600px) { table.media-tbl td, table.media-tbl tbody th:nth-child(3) { width: 110px; min-width: 110px; max-width: 110px; white-space: normal; } }
+/* Loai phieu: o chon bang kich thuoc o Report Date */
+.grid-foot .gfields.has-media > .gf select { width: 110px; min-height: 32px; box-sizing: border-box; }
+.grid-foot .gfields.has-media > .gf input { box-sizing: border-box; }
