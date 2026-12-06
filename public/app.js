@@ -2361,14 +2361,17 @@
         const el = document.querySelector('[data-fk="' + y.k + '"]'); if (el) el.value = ex[y.k];
       }
     }
-    // o media {row, col}: bang "Analytical medium x Batch 01 / 02 / 03"
+    // o media {row, col}: muc "Analytical medium" — moi o: nhan + 1 o batch, xep theo hang / cot (2 cot nhu file Excel)
     const mediaF = (f.fields || []).filter(x => x.media), normalF = (f.fields || []).filter(x => !x.media);
     const mediaTbl = mediaF.length ? (() => {
-      const ncol = Math.max(...mediaF.map(x => x.media.col)), rows = [];
-      for (const x of mediaF) { let r = rows.find(y => y.l === x.media.row); if (!r) rows.push(r = { l: x.media.row, c: [] }); r.c[x.media.col - 1] = x; }
+      const nrow = Math.max(...mediaF.map(x => x.media.row)), ncol = Math.max(...mediaF.map(x => x.media.col));
+      const at = (r, c) => mediaF.find(x => x.media.row === r && x.media.col === c);
       return h("table", { class: "paper media-tbl" },
-        h("thead", null, h("tr", null, h("th", null, "Analytical medium"), Array.from({ length: ncol }, (_, j) => h("th", null, "Batch " + String(j + 1).padStart(2, "0"))))),
-        h("tbody", null, rows.map(r => h("tr", null, h("th", { scope: "row" }, r.l + ":"), Array.from({ length: ncol }, (_, j) => h("td", null, r.c[j] ? fld(r.c[j]) : null))))));
+        h("thead", null, h("tr", null, h("th", { colspan: String(ncol * 2) }, "Analytical medium"))),
+        h("tbody", null, Array.from({ length: nrow }, (_, i) => h("tr", null, [].concat(...Array.from({ length: ncol }, (_, j) => {
+          const x = at(i + 1, j + 1);
+          return [h("th", { scope: "row" }, x ? x.vi + ":" : ""), h("td", null, x ? fld(x) : null)];
+        }))))));
     })() : null;
     if (ex.adate && !ex.rdate) plusDaysFrom("adate");
     const flds = f.fields && f.fields.length ? h("div", { class: "gfields" + (mediaTbl ? " has-media" : "") }, f.fieldsTitle ? h("b", { class: "gft" }, f.fieldsTitle) : null, normalF.map(fld), mediaTbl) : null;
