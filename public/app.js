@@ -209,6 +209,7 @@
   /* ---------------- Trang thai chung ---------------- */
   const S = { me: null, shifts: ["1", "2", "3"], forms: [], kpi: {}, fullForms: {},
     filt: { pending: { form: "", shift: "", from: "", to: "", page: 1 }, approved: { form: "", shift: "", from: "", to: "", q: "", page: 1 }, cancelled: { form: "", shift: "", from: "", to: "", q: "", page: 1 } } };
+  try { S.kq = JSON.parse(sessionStorage.getItem("qaf_kq") || "null"); } catch (e) { S.kq = null; }   // 06/12/2026: lo dang "Nhap ket qua" tu app Quan ly mau luu
   try { const f = JSON.parse(sessionStorage.getItem("qaf_filt") || "null"); if (f) { Object.assign(S.filt.pending, f.pending, { page: 1 }); Object.assign(S.filt.approved, f.approved, { page: 1 }); Object.assign(S.filt.cancelled, f.cancelled, { page: 1 }); } } catch (e) { /* bo qua */ }
   const keepFilt = () => { try { sessionStorage.setItem("qaf_filt", JSON.stringify(S.filt)); } catch (e) { /* bo qua */ } };
   let D = null;   // phieu dang mo
@@ -263,6 +264,7 @@
     if (hs === "#/missing") return missingTab();
     if ((m = /^#\/tpl-review(?:\/([^/]+))?$/.exec(hs))) return S.me.isManager || S.me.isAdmin ? (m[1] ? tplReview(decodeURIComponent(m[1])) : tplReviewList()) : (location.hash = "#/pending");
     if (hs === "#/users" || hs === "#/admin/users") return allow.includes("users") ? usersPage() : (location.hash = "#/new");
+    if ((m = /^#\/kq\?(.*)$/.exec(hs))) return kqStart(m[1]);
     if (!S.me.canEdit && !/^#\/new/.test(hs)) { if (location.hash !== "#/pending") location.hash = "#/pending"; else listTab("pending"); return; }   // chi xem / approve: mac dinh vao Cho duyet
     if ((m = /^#\/new\/([A-Z]{1,3}\d{2,3})$/.exec(hs))) return newTab(m[1]);   // F035... va IN01... (INCOME chua co ma QA.F)
     return newTab(null);
@@ -841,6 +843,42 @@
     return fill(box, h("div", { class: "finder-wrap" }, icon("search"), inp, list), freqRow);
   }
 
+  /* ---- 06/12/2026: "Nhập kết quả" từ app Quản lý mẫu lưu ----
+     Link: #/kq?lab=chem|micro|line|income&batch=&pdate=dd/mm/yyyy&d=dd/mm/yyyy&wk=&desc=FD-452&code=&name=&recipe=
+     -> chon san nhom Lab; moi phieu MOI lap (khi con banner) duoc dien dong dau: Tuan, Ngay thuc hien, Mo ta mau, Batch code, Ngay san xuat */
+  function kqStart(qsStr) {
+    const p = new URLSearchParams(qsStr), q = {};
+    ["lab", "batch", "pdate", "d", "wk", "desc", "code", "name", "recipe"].forEach(k => { q[k] = (p.get(k) || "").trim(); });
+    S.kq = q.batch ? q : null;
+    if (S.kq) sessionStorage.setItem("qaf_kq", JSON.stringify(S.kq)); else sessionStorage.removeItem("qaf_kq");
+    if (S.kq && (S.groups || []).some(g => g.id === q.lab)) S.grp = q.lab;
+    history.replaceState(null, "", "#/new");
+    return newTab(null);
+  }
+  function kqClear() { S.kq = null; sessionStorage.removeItem("qaf_kq"); route(); }
+  function kqBanner() {
+    const q = S.kq; if (!q) return null;
+    const g = ((S.groups || []).find(x => x.id === q.lab) || {}).vi || q.lab;
+    return h("div", { class: "alert alert-info kq-banner" },
+      h("div", null, h("b", null, "Nhập kết quả lô " + q.batch), " · ", g,
+        h("div", { class: "muted" }, ["Mô tả mẫu: " + (q.desc || "—"), "Ngày sản xuất: " + (q.pdate || "—"), "Ngày thực hiện: " + q.d, "Tuần " + q.wk].join(" · ")),
+        h("div", { class: "muted" }, "Chọn biểu mẫu bên trên — phiếu mới sẽ tự điền các thông tin này vào dòng đầu.")),
+      h("button", { class: "btn btn-sm", type: "button", onclick: kqClear }, icon("x"), "Bỏ"));
+  }
+  function kqFill(doc) {
+    const q = S.kq; if (!q || doc.form.kind !== "grid") return 0;
+    const V = { wk: q.wk, d: q.d, desc: q.desc, batch: q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };
+    let n = 0;
+    for (const f of doc.form.fields || []) if (f.k === "batch" && f.type !== "date" && !doc.data.extra[f.k]) { doc.data.extra[f.k] = q.batch; n++; }
+    const t0 = (doc.form.tables || [])[0], r0 = t0 && (doc.data[t0.key] || [])[0];
+    if (r0) for (const c of t0.cols) {
+      const v = V[c.k]; if (!v || c.rep || String(r0[c.k] || "").trim()) continue;
+      if (!["text", "date", "num"].includes(c.type)) continue;
+      r0[c.k] = v; n++;
+    }
+    return n;
+  }
+
   async function newTab(short) {
     await refreshKpi();
     if (!short) { try { S.forms = (await api("GET", "api/forms")).forms; } catch (e) { /* giu danh sach cu */ } }   // cap nhat "Hay dung"
@@ -879,7 +917,7 @@
       h("label", { for: "formFind", class: "picker-l" }, "Biểu mẫu", h("small", null, "Gõ để tìm, hoặc chọn nhóm rồi chọn phiếu")), h("div", { class: "picker-r" }, finder(f), chips, sel, meta));
 
     if (!f) {
-      setMain(tabbar("new"), picker, S.me.canEdit ? await openList() : null);
+      setMain(tabbar("new"), picker, kqBanner(), S.me.canEdit ? await openList() : null);
       return;
     }
     const form = await fullForm(f.code, f.version);
@@ -892,8 +930,10 @@
       renderDoc();
       return;
     }
-    setMain(tabbar("new"), picker);
+    const nKq = kqFill(D);
+    setMain(tabbar("new"), picker, kqBanner());
     renderDoc();
+    if (nKq) { dirty(); toast("Đã điền sẵn " + nKq + " ô cho lô " + S.kq.batch); }
   }
 
   // Phieu dang soan / bi tra lai cua toi
