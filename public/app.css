@@ -783,3 +783,5 @@ table.media-tbl td input, table.media-tbl tbody th.free input { width: 100%; min
 /* Loai phieu: o chon bang kich thuoc o Report Date */
 .grid-foot .gfields.has-media > .gf select { width: 110px; min-height: 32px; box-sizing: border-box; }
 .grid-foot .gfields.has-media > .gf input { box-sizing: border-box; }
+/* o tu ghi ben phai hang PCA / BPW: du lieu can giua nhu cac o khac */
+table.media-tbl tbody th.free input { text-align: center; font-style: normal; font-weight: 400; }
