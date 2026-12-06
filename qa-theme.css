@@ -1,0 +1,325 @@
+/* QA shared theme — one visual shell for the QA apps, with per-user colour themes.
+   Source of truth: QA/_portal_kit/qa-theme.css. Semantic status colors and app layouts stay local.
+   <html> attributes (set by __ui/boot.js from qa-ui-prefs.js before first paint):
+     data-qa-palette = coffee (mặc định) | green | blue | moss | slate
+     data-ild-scheme = light | dark · data-ild-contrast = standard | high · data-ild-emphasis = light | standard | bold */
+
+/* ---------- Cà phê (Roastery, mặc định) — sáng ---------- */
+:root {
+  --qa-page: #F6F3EE;
+  --qa-surface: #FFFFFF;
+  --qa-surface-soft: #EFE9E1;
+  --qa-border: #B9A893;
+  --qa-border-soft: #D9CFC3;
+  --qa-control-border: #8C7A68;
+  --qa-ink: #231A14;
+  --qa-ink-2: #4A3B30;
+  --qa-muted: #6A5D52;
+  --qa-primary: #3A2418;
+  --qa-primary-deep: #24160E;
+  --qa-primary-hover: #54392A;
+  --qa-on-primary: #FFFFFF;
+  --qa-gold: #C8792E;
+  --qa-green: #2F7A55;
+  --qa-soft: #F3E6D6;
+  --qa-focus: rgba(200, 121, 46, .30);
+  --qa-radius: 12px;
+  --qa-shadow-rgb: 58, 36, 24;
+  --qa-shadow: 0 2px 10px rgba(var(--qa-shadow-rgb), .08), 0 1px 2px rgba(var(--qa-shadow-rgb), .06);
+
+  /* Common aliases used by the independently built apps. */
+  --bg: var(--qa-page); --bg0: var(--qa-surface); --bg1: var(--qa-page); --bg2: var(--qa-surface-soft);
+  --bg-base: var(--qa-page); --bg-surface: var(--qa-surface); --bg-subtle: var(--qa-surface-soft);
+  --background: var(--qa-page); --surface: var(--qa-surface); --panel: var(--qa-surface); --panel-2: var(--qa-surface-soft); --card: var(--qa-surface);
+  --ink: var(--qa-ink); --text: var(--qa-ink); --text-dark: var(--qa-ink); --text-body: var(--qa-ink); --muted: var(--qa-muted); --text-muted: var(--qa-muted);
+  --border: var(--qa-border); --line: var(--qa-border); --line2: var(--qa-border-soft); --border-subtle: var(--qa-border); --border-hover: var(--qa-control-border);
+  --muted2: var(--qa-muted); --ink2: var(--qa-ink-2); --ink3: var(--qa-muted);
+  --primary: var(--qa-primary); --primary-dark: var(--qa-primary-deep); --accent: var(--qa-primary); --accent-2: var(--qa-gold); --accent-3: var(--qa-green); --accent-soft: var(--qa-soft);
+  --coffee: var(--qa-primary); --coffee-d: var(--qa-primary-deep); --coffee-l: var(--qa-muted); --teal: var(--qa-primary); --teal-d: var(--qa-primary-deep); --teal-l: var(--qa-soft);
+  --navy: var(--qa-primary-deep); --navy-2: var(--qa-primary); --royal: var(--qa-primary); --brand-blue: var(--qa-primary); --brand-cyan: var(--qa-gold);
+  --gold: var(--qa-gold); --bar-c: var(--qa-primary); --bar-f: var(--qa-gold);
+  --grad-teal: linear-gradient(135deg, var(--qa-primary), var(--qa-primary-deep));
+  --radius: var(--qa-radius); --radius-sm: 8px; --radius-card: 14px; --r: var(--qa-radius); --r-sm: 8px;
+  --shadow: var(--qa-shadow); --shadow-sm: 0 1px 3px rgba(var(--qa-shadow-rgb), .08); --shadow-lg: 0 12px 30px rgba(var(--qa-shadow-rgb), .14);
+  --gradient-accent: linear-gradient(135deg, var(--qa-primary), var(--qa-primary-hover) 72%, var(--qa-gold));
+  --grad-main: linear-gradient(135deg, var(--qa-primary), var(--qa-primary-deep));
+  --topbar-grad: linear-gradient(135deg, var(--qa-primary), var(--qa-primary-deep));
+}
+
+/* ---------- Xanh lá tươi — sáng ---------- */
+:root[data-qa-palette="green"] {
+  --qa-page: #F2F8F1; --qa-surface: #FFFFFF; --qa-surface-soft: #E5F1E3; --qa-border: #9DBB9F; --qa-border-soft: #CFE2CD; --qa-control-border: #6F9473;
+  --qa-ink: #10261A; --qa-ink-2: #2C4535; --qa-muted: #4A6352; --qa-primary: #15803D; --qa-primary-deep: #0F5A2B; --qa-primary-hover: #166534;
+  --qa-gold: #84CC16; --qa-green: #15803D; --qa-soft: #DCF5D6; --qa-focus: rgba(21, 128, 61, .28); --qa-shadow-rgb: 16, 60, 32;
+}
+/* ---------- Xanh dương — sáng ---------- */
+:root[data-qa-palette="blue"] {
+  --qa-page: #F2F6FC; --qa-surface: #FFFFFF; --qa-surface-soft: #E4ECF8; --qa-border: #9FB3D1; --qa-border-soft: #CFDBEE; --qa-control-border: #6E84A6;
+  --qa-ink: #0F1D33; --qa-ink-2: #2B3B55; --qa-muted: #4A5A73; --qa-primary: #1D4ED8; --qa-primary-deep: #1E3A8A; --qa-primary-hover: #1E40AF;
+  --qa-gold: #38BDF8; --qa-green: #15803D; --qa-soft: #DBEAFE; --qa-focus: rgba(29, 78, 216, .28); --qa-shadow-rgb: 20, 40, 90;
+}
+/* ---------- Xanh rêu (Cupping Lab) — sáng ---------- */
+:root[data-qa-palette="moss"] {
+  --qa-page: #F2F5F2; --qa-surface: #FFFFFF; --qa-surface-soft: #E5ECE6; --qa-border: #A3B5A9; --qa-border-soft: #CCD7D0; --qa-control-border: #74877B;
+  --qa-ink: #18221D; --qa-ink-2: #34433B; --qa-muted: #56635C; --qa-primary: #1F4A3A; --qa-primary-deep: #163528; --qa-primary-hover: #2A5E4A;
+  --qa-gold: #B5652F; --qa-green: #2F7A55; --qa-soft: #E0EDE4; --qa-focus: rgba(31, 74, 58, .28); --qa-shadow-rgb: 24, 50, 38;
+}
+/* ---------- Than chì (Slate) — sáng ---------- */
+:root[data-qa-palette="slate"] {
+  --qa-page: #F4F4F1; --qa-surface: #FFFFFF; --qa-surface-soft: #EAEAE5; --qa-border: #ABADB0; --qa-border-soft: #D5D5CF; --qa-control-border: #7E828A;
+  --qa-ink: #1C1F24; --qa-ink-2: #383D45; --qa-muted: #5B6067; --qa-primary: #2B303A; --qa-primary-deep: #1C2027; --qa-primary-hover: #3B4250;
+  --qa-gold: #D19A3E; --qa-green: #2E7D5B; --qa-soft: #ECEAE2; --qa-focus: rgba(43, 48, 58, .25); --qa-shadow-rgb: 28, 31, 36;
+}
+
+/* ---------- Chế độ tối (theo từng chủ đề) ---------- */
+:root[data-ild-appearance="dark"], :root[data-ild-scheme="dark"], :root[data-theme="dark"] {
+  --qa-page: #17120E; --qa-surface: #211A15; --qa-surface-soft: #2C231C; --qa-border: #4A3C30; --qa-border-soft: #3D3128; --qa-control-border: #8C7A68;
+  --qa-ink: #F3EBE2; --qa-ink-2: #DCCDBE; --qa-muted: #BFAF9F; --qa-primary: #4A3326; --qa-primary-deep: #1F150F; --qa-primary-hover: #5C4130;
+  --qa-gold: #E09A55; --qa-green: #6FB58C; --qa-soft: #3A2C20; --qa-focus: rgba(224, 154, 85, .35);
+  --qa-shadow: 0 3px 14px rgba(0, 0, 0, .30), 0 1px 3px rgba(0, 0, 0, .22);
+}
+:root[data-qa-palette="green"][data-ild-scheme="dark"] {
+  --qa-page: #0E1711; --qa-surface: #15211A; --qa-surface-soft: #1C2C22; --qa-border: #2F4A38; --qa-border-soft: #263D2E; --qa-control-border: #6F9473;
+  --qa-ink: #E7F3EA; --qa-ink-2: #CBE0D0; --qa-muted: #A6C2AE; --qa-primary: #1F7A3F; --qa-primary-deep: #0B2414; --qa-primary-hover: #26904B;
+  --qa-gold: #A3E635; --qa-green: #6FCF8E; --qa-soft: #1E3A27; --qa-focus: rgba(111, 207, 142, .35);
+}
+:root[data-qa-palette="blue"][data-ild-scheme="dark"] {
+  --qa-page: #0E1420; --qa-surface: #151D2C; --qa-surface-soft: #1C2638; --qa-border: #2F3F5A; --qa-border-soft: #26344B; --qa-control-border: #6E84A6;
+  --qa-ink: #E6EDF8; --qa-ink-2: #C9D5E8; --qa-muted: #A7B6CD; --qa-primary: #2B5BD7; --qa-primary-deep: #0E1A33; --qa-primary-hover: #3A6BE6;
+  --qa-gold: #7DD3FC; --qa-green: #6FCF8E; --qa-soft: #1E2D4A; --qa-focus: rgba(125, 211, 252, .35);
+}
+:root[data-qa-palette="moss"][data-ild-scheme="dark"] {
+  --qa-page: #101613; --qa-surface: #18201C; --qa-surface-soft: #202B25; --qa-border: #34443B; --qa-border-soft: #2E3B34; --qa-control-border: #6E8077;
+  --qa-ink: #E8F0EB; --qa-ink-2: #CCDAD2; --qa-muted: #A9B8B0; --qa-primary: #2A5E4A; --qa-primary-deep: #0F1F18; --qa-primary-hover: #33705A;
+  --qa-gold: #D98A52; --qa-green: #75A783; --qa-soft: #22352C; --qa-focus: rgba(217, 138, 82, .35);
+}
+:root[data-qa-palette="slate"][data-ild-scheme="dark"] {
+  --qa-page: #121418; --qa-surface: #1A1D22; --qa-surface-soft: #23272D; --qa-border: #3B4048; --qa-border-soft: #33373E; --qa-control-border: #6F747C;
+  --qa-ink: #ECEDEF; --qa-ink-2: #D0D3D8; --qa-muted: #A9AEB6; --qa-primary: #3B4250; --qa-primary-deep: #101216; --qa-primary-hover: #4A5262;
+  --qa-gold: #E2B05C; --qa-green: #6FB58C; --qa-soft: #2A2E36; --qa-focus: rgba(226, 176, 92, .35);
+}
+
+/* ---------- Độ tương phản cao / Độ đậm ---------- */
+:root[data-ild-contrast="high"][data-ild-contrast][data-ild-contrast] { --qa-muted: var(--qa-ink-2); --qa-border: var(--qa-control-border); --qa-border-soft: var(--qa-control-border); }
+:root[data-ild-emphasis="light"][data-ild-emphasis][data-ild-emphasis] { --qa-border: var(--qa-border-soft); --qa-shadow: none; }
+:root[data-ild-emphasis="bold"] body { font-weight: 500; }
+:root[data-ild-emphasis="bold"][data-ild-emphasis][data-ild-emphasis] { --qa-border: var(--qa-control-border); }
+
+html, body {
+  color: var(--text, var(--qa-ink));
+  background: var(--bg, var(--qa-page));
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+}
+
+/* Shared application shell */
+#topbar, header.topbar, .topbar, .top-header-bar, .app-topbar {
+  color: var(--qa-on-primary);
+  background: linear-gradient(135deg, var(--qa-primary), var(--qa-primary-deep));
+  border-bottom: 3px solid var(--qa-gold);
+}
+#topbar h1, header.topbar h1, .topbar h1, .top-header-bar h1, .topbar .brand-title-text, .top-header-bar .brand-title-text { color: var(--qa-on-primary); }
+.top-header-bar .brand-subtitle-text { color: rgba(255, 255, 255, .78); }
+#tabbar, .tabs, .tabbar, nav[role="tablist"] {
+  background: var(--qa-surface-soft);
+  border-radius: 9px;
+}
+.tabs .tab.active, .tabbar .tab.active, #tabbar > .tab-btn.active, #tabbar .tab-btn.active,
+nav[role="tablist"] [aria-selected="true"], [role="tablist"] [role="tab"][aria-selected="true"], .tabs .tab[aria-selected="true"], .tabbar .tab[aria-selected="true"], #tabbar [aria-selected="true"] {
+  color: var(--qa-on-primary);
+  background: var(--qa-primary);
+  border-color: var(--qa-gold);
+}
+.tabs .tab, .tabbar .tab, #tabbar > .tab-btn, nav[role="tablist"] [role="tab"] {
+  color: var(--qa-muted);
+  opacity: 1;
+}
+.tabs .tab:hover, .tabbar .tab:hover, #tabbar > .tab-btn:hover { background-color: var(--qa-soft); color: var(--qa-primary-deep); }
+:root[data-ild-scheme="dark"] .tabs .tab:hover, :root[data-ild-scheme="dark"] .tabbar .tab:hover, :root[data-ild-scheme="dark"] #tabbar > .tab-btn:hover { color: var(--qa-ink); }
+
+/* Shared surfaces and controls; status badges retain each app's meaning and colors. */
+.card, .panel, .section-card, .setting-card, .modal, .modal-content, .drawer-panel {
+  border-radius: var(--qa-radius);
+  box-shadow: var(--qa-shadow);
+}
+input, select, textarea {
+  border-radius: 8px;
+  color: var(--qa-ink);
+  background-color: var(--qa-surface);
+}
+input.inp, select.inp, textarea.inp, .fieldrow > input.inp, .fnote input,
+.boolfld, .stagechip, .pastezone, .signtoggle, .ac-list, .thumb,
+.btn.ghost, .ghost, .evbtn, .msBtn, .msPanel, .emptybox, .badgechip {
+  border-color: var(--qa-control-border);
+}
+input:focus, select:focus, textarea:focus, input.inp:focus, select.inp:focus, textarea.inp:focus {
+  border-color: var(--qa-primary);
+  box-shadow: 0 0 0 3px var(--qa-focus);
+}
+button.primary, .btn.primary, .btn-primary, .button-primary, .primary-btn, .btn-main, .btn-teal {
+  color: var(--qa-on-primary);
+  background: var(--qa-primary);
+  border-color: var(--qa-primary);
+}
+button.primary:hover, .btn.primary:hover, .btn-primary:hover, .button-primary:hover, .primary-btn:hover, .btn-main:hover, .btn-teal:hover {
+  background: var(--qa-primary-hover);
+}
+table thead th { background-color: var(--qa-surface-soft); border-color: var(--qa-border); }
+
+/* ---------- Ánh xạ riêng theo app (data-qa-app do __ui/boot.js đặt) ---------- */
+/* Sensory: hệ token --c-* riêng → theo chủ đề chung */
+html[data-qa-app="qa_sensory"][data-ild-appearance] {
+  --c-bg: var(--qa-page); --c-surface2: var(--qa-surface-soft); --c-surface: var(--qa-surface); --c-raised: var(--qa-surface);
+  --c-selected: var(--qa-soft); --c-line: var(--qa-border-soft); --c-input: var(--qa-control-border);
+  --c-text: var(--qa-ink); --c-muted: var(--qa-muted); --c-primary: var(--qa-primary); --c-primary-hover: var(--qa-primary-hover);
+  --c-primary-text: var(--qa-on-primary); --c-accent: var(--qa-gold); --c-th: var(--qa-surface-soft);
+  --c-zebra: color-mix(in srgb, var(--qa-surface-soft) 45%, var(--qa-surface));
+}
+/* Menu: thanh chân trang navy cố định → màu chủ đạo của chủ đề */
+html[data-qa-app="qa_menu"] .site-footer { background: var(--qa-primary-deep); border-top: 3px solid var(--qa-gold); }
+html[data-qa-app="qa_menu"] .btn-settings-trigger:hover { background: rgba(255, 255, 255, .16); border-color: var(--qa-gold); color: #FFFFFF; box-shadow: none; }
+/* Daily GMP Gemba: thanh tiêu đề xanh đen + màu nhấn teal cố định → theo chủ đề */
+html[data-qa-app="qa_daily_gemba"][data-ild-appearance] { --teal: var(--qa-primary); }
+html[data-qa-app="qa_daily_gemba"] .topbar { background: linear-gradient(135deg, var(--qa-primary-deep), var(--qa-primary)) !important; }
+/* Stock Control: thanh bên xanh cổ vịt cố định → màu chủ đạo của chủ đề */
+html[data-qa-app="qa_stock_control"] .sidebar { background: linear-gradient(180deg, var(--qa-primary-deep), var(--qa-primary)); }
+
+/* ---------- Banner gọn khi app chạy trong cổng iLD (html[data-qa-compact] do __ui/boot.js đặt; tắt bằng "Thanh tiêu đề: Đầy đủ") ----------
+   Ẩn phần trùng với banner của cổng (logo, "ILD Coffee Vietnam", dòng mô tả), thu thấp thanh tiêu đề còn 1 hàng. */
+html[data-qa-compact] { --qa-compact-h: 46px; }
+html[data-qa-compact] :is(#topbar, .topbar, header.topbar, header.top-header-bar, header.noprint) h1 { font-size: 16px !important; line-height: 1.25 !important; margin: 0 !important; }
+/* Complaint Master, RCA */
+html[data-qa-compact][data-qa-app="qa_complaint_master"] header.topbar,
+html[data-qa-compact][data-qa-app="qa_rca"] header.topbar { padding-top: 6px !important; padding-bottom: 6px !important; min-height: 0 !important; }
+html[data-qa-compact][data-qa-app="qa_complaint_master"] header.topbar .brand :is(.logo, small),
+html[data-qa-compact][data-qa-app="qa_rca"] header.topbar .brand :is(.logo, small) { display: none !important; }
+/* GMP Close GAP, GMP Score, Internal Audit */
+html[data-qa-compact]:is([data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"], [data-qa-app="qa_internal_audit"]) .topbar { padding-top: 6px !important; padding-bottom: 6px !important; min-height: var(--qa-compact-h) !important; height: auto !important; box-sizing: border-box; }
+html[data-qa-compact]:is([data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"], [data-qa-app="qa_internal_audit"]) .topbar > div:first-child .sub { display: none !important; }
+/* Operation Review: "ILD Coffee Vietnam - QA" trùng cổng → dùng dòng phụ làm tên app */
+html[data-qa-compact][data-qa-app="qa_operation_review"] #topbar { padding-top: 6px !important; padding-bottom: 6px !important; min-height: var(--qa-compact-h) !important; height: auto !important; box-sizing: border-box; }
+html[data-qa-compact][data-qa-app="qa_operation_review"] #companyTitle { display: none !important; }
+html[data-qa-compact][data-qa-app="qa_operation_review"] #topbar > div:first-child .sub { font-size: 15px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important; opacity: 1 !important; color: inherit !important; }
+/* Menu */
+html[data-qa-compact][data-qa-app="qa_menu"] header.top-header-bar { padding-top: 6px !important; padding-bottom: 6px !important; }
+html[data-qa-compact][data-qa-app="qa_menu"] header.top-header-bar .brand-subtitle-text { display: none !important; }
+html[data-qa-compact][data-qa-app="qa_menu"] header.top-header-bar .brand-icon-emblem { width: 32px !important; height: 32px !important; }
+/* MoC */
+html[data-qa-compact][data-qa-app="qa_moc"] #sidebar .ild-theme-logo-box,
+html[data-qa-compact][data-qa-app="qa_moc"] #sidebar .brand-subtitle { display: none !important; }
+html[data-qa-compact][data-qa-app="qa_moc"] #sidebar { padding-top: 4px !important; padding-bottom: 4px !important; }
+/* Sensory */
+html[data-qa-compact][data-qa-app="qa_sensory"] header.noprint { height: auto !important; min-height: var(--qa-compact-h) !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+html[data-qa-compact][data-qa-app="qa_sensory"] header.noprint :is(img.logo, .app-title small) { display: none !important; }
+/* Shift Report, Startup Checklist */
+html[data-qa-compact]:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .topbar { height: auto !important; min-height: var(--qa-compact-h) !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+html[data-qa-compact]:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .topbar .brand :is(small, img.ild-theme-logo) { display: none !important; }
+/* Stock Control */
+html[data-qa-compact][data-qa-app="qa_stock_control"] { --topbar-height: var(--qa-compact-h); }
+/* Daily GMP Gemba */
+html[data-qa-compact][data-qa-app="qa_daily_gemba"] .topbar { padding-top: 6px !important; padding-bottom: 6px !important; }
+html[data-qa-compact][data-qa-app="qa_daily_gemba"] .topbar .brand :is(.logo, small) { display: none !important; }
+/* Thanh tab dính (sticky) của app có vị trí đặt cứng theo banner cũ → khớp lại với banner gọn, không để hở khi cuộn */
+html[data-qa-compact]:is([data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"]) .topbar { height: 50px !important; min-height: 0 !important; }
+html[data-qa-compact]:is([data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"]) #tabsBar { top: 50px !important; }
+html[data-qa-compact]:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .topbar { height: 46px !important; min-height: 0 !important; }
+html[data-qa-compact]:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .topbar + .tabs,
+html[data-qa-compact]:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .tabs { top: 46px !important; }
+html[data-qa-compact][data-qa-app="qa_startup_checklist"] .stickystats { top: 100px !important; }
+
+/* ---------- Hàng tab thống nhất (Giai đoạn 1, 21/10/2026) — một kiểu tab cho 12 app ----------
+   Hàng tab: nền bề mặt, cao 44px, viền dưới. Tab: chữ 13,5px, icon nét mảnh 16px bên trái.
+   Đang chọn: chữ đậm + gạch chân 3px màu nhấn của chủ đề. Tab ít dùng nằm trong "Quản trị ▾" (qa-ui-client.js). */
+html:is([data-qa-app="qa_operation_review"]) #tabbar,
+html[data-qa-app="qa_moc"] #sidebar nav,
+html[data-qa-app="qa_complaint_master"] nav#tabs,
+html[data-qa-app="qa_rca"] nav.tabs,
+html[data-qa-app="qa_daily_gemba"] .stickytop > .nav,
+html:is([data-qa-app="qa_internal_audit"], [data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"]) #tabsBar,
+html[data-qa-app="qa_sensory"] nav#sidebar,
+html:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .tabs[role=tablist] {
+  display: flex !important; flex-wrap: nowrap !important; align-items: stretch !important; gap: 2px !important;
+  overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin;
+  background: var(--qa-surface) !important; border: 0 !important; border-bottom: 1px solid var(--qa-border-soft) !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 0 10px !important; min-height: 44px !important; height: auto !important;
+}
+html[data-qa-app="qa_moc"] #sidebar nav { border-bottom: 0 !important; background: transparent !important; padding: 0 !important; }
+html[data-qa-app="qa_operation_review"] #tabbar > .tab-btn,
+html[data-qa-app="qa_moc"] #sidebar nav > .nav-item,
+html[data-qa-app="qa_complaint_master"] nav#tabs > .tab-btn,
+html[data-qa-app="qa_rca"] nav.tabs > .tab-btn,
+html[data-qa-app="qa_daily_gemba"] .stickytop > .nav > button,
+html:is([data-qa-app="qa_internal_audit"], [data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"]) #tabsBar > .tab,
+html[data-qa-app="qa_sensory"] nav#sidebar > .nav-item,
+html:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .tabs[role=tablist] > .tab {
+  display: inline-flex; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+  flex: 0 0 auto !important; width: auto !important; min-width: 0 !important; height: 44px !important; min-height: 0 !important; margin: 0 !important;
+  padding: 0 14px !important; font-size: 13.5px !important; font-weight: 600 !important; line-height: 1 !important; white-space: nowrap !important;
+  color: var(--qa-muted) !important; background: transparent !important; border: 0 !important; border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important; cursor: pointer; text-decoration: none !important;
+}
+html[data-qa-app="qa_operation_review"] #tabbar > .tab-btn:hover,
+html[data-qa-app="qa_moc"] #sidebar nav > .nav-item:hover,
+html[data-qa-app="qa_complaint_master"] nav#tabs > .tab-btn:hover,
+html[data-qa-app="qa_rca"] nav.tabs > .tab-btn:hover,
+html[data-qa-app="qa_daily_gemba"] .stickytop > .nav > button:hover,
+html:is([data-qa-app="qa_internal_audit"], [data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"]) #tabsBar > .tab:hover,
+html[data-qa-app="qa_sensory"] nav#sidebar > .nav-item:hover,
+html:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .tabs[role=tablist] > .tab:hover {
+  color: var(--qa-ink) !important; background: var(--qa-soft) !important;
+}
+html[data-qa-app="qa_operation_review"] #tabbar > .tab-btn.active,
+html[data-qa-app="qa_moc"] #sidebar nav > .nav-item.active,
+html[data-qa-app="qa_complaint_master"] nav#tabs > .tab-btn.active,
+html[data-qa-app="qa_rca"] nav.tabs > .tab-btn.active,
+html[data-qa-app="qa_daily_gemba"] .stickytop > .nav > button.active,
+html:is([data-qa-app="qa_internal_audit"], [data-qa-app="qa_gmp_close_gap"], [data-qa-app="qa_gmp_score"]) #tabsBar > .tab.active,
+html[data-qa-app="qa_sensory"] nav#sidebar > .nav-item.active,
+html:is([data-qa-app="qa_shift_report"], [data-qa-app="qa_startup_checklist"]) .tabs[role=tablist] > .tab[aria-selected="true"],
+html[data-qa-tabs] .qa-tab-more.qa-on {
+  color: var(--qa-ink) !important; background: transparent !important; font-weight: 700 !important; border-bottom-color: var(--qa-gold) !important;
+}
+/* icon trong tab: icon của mình (.qa-tic/.qa-ti) và các khung icon sẵn có của app */
+html[data-qa-tabs] :is(.qa-tic, .ic, .icon, .nav-icon, .ico):has(> .qa-ti) { display: inline-flex !important; align-items: center; width: auto !important; height: auto !important; margin: 0 !important; font-size: 0 !important; background: none !important; }
+html[data-qa-tabs] .qa-ti { width: 16px; height: 16px; flex: none; }
+html[data-qa-tabs] :is(.lbl, .nav-label) { font-size: inherit !important; font-weight: inherit !important; margin: 0 !important; }
+/* huy hiệu số thống nhất */
+html[data-qa-tabs] :is(.tab-badge, .tabBadge, .nav-badge) { display: inline-flex !important; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 6px !important; margin: 0 !important; border-radius: 999px !important; font-size: 11px !important; font-weight: 700 !important; line-height: 1 !important; background: var(--qa-gold) !important; color: var(--qa-primary-deep) !important; border: 0 !important; }
+html[data-qa-tabs] :is(.tab-badge, .tabBadge, .nav-badge):empty { display: none !important; }
+/* tab được dồn vào "Quản trị ▾" / nút "?" */
+html[data-qa-tabs] .qa-tab-moved { display: none !important; }
+html[data-qa-tabs] .qa-tab-more { margin-left: auto !important; }
+html[data-qa-tabs] .qa-tab-more .qa-caret { font-size: 10px; opacity: .7; }
+.qa-tabmenu { position: fixed; z-index: 2147482500; min-width: 220px; max-width: 320px; padding: 6px; background: var(--qa-surface); color: var(--qa-ink); border: 1px solid var(--qa-border); border-radius: 10px; box-shadow: 0 12px 30px rgba(0, 0, 0, .18); font: 13.5px/1.3 "Segoe UI", -apple-system, Roboto, Arial, sans-serif; }
+.qa-tabmenu-h { padding: 6px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--qa-muted); }
+.qa-tabmenu-i { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.qa-tabmenu-i:hover, .qa-tabmenu-i:focus-visible { background: var(--qa-soft); outline: none; }
+.qa-tabmenu-i.on { color: var(--qa-ink); box-shadow: inset 3px 0 0 var(--qa-gold); background: var(--qa-surface-soft); }
+.qa-tabmenu-i span { flex: 1; }
+.qa-tabmenu-i em { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--qa-gold); color: var(--qa-primary-deep); }
+.qa-help-fab { position: fixed; left: 62px; bottom: 14px; z-index: 2147482000; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--qa-control-border); background: var(--qa-surface); color: var(--qa-primary); }
+/* MoC / Sensory / Startup: nút "?" đứng cạnh nút Giao diện riêng của app */
+html:is([data-qa-app="qa_moc"], [data-qa-app="qa_sensory"], [data-qa-app="qa_startup_checklist"]) .qa-help-btn { border-color: var(--qa-control-border); }
+html[data-qa-app="qa_startup_checklist"] .qa-help-btn { color: #fff; border-color: rgba(255, 255, 255, .35); }
+/* thanh tab dính: khớp với chiều cao tab mới */
+html[data-qa-app="qa_startup_checklist"] .stickystats { top: 102px !important; }
+html[data-qa-compact][data-qa-app="qa_startup_checklist"] .stickystats { top: 90px !important; }
+
+/* Stock Control trong cổng: thanh bên dọc → hàng tab ngang dưới banner (mở trực tiếp vẫn giữ thanh bên) */
+html[data-qa-embed][data-qa-app="qa_stock_control"] .app-shell { flex-direction: column !important; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] .nav-toggle,
+html[data-qa-embed][data-qa-app="qa_stock_control"] .nav-scrim,
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar :is(.sidebar-brand, .sidebar-footer) { display: none !important; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar { position: sticky !important; top: 0; z-index: 30; width: 100% !important; height: auto !important; min-height: 0 !important; transform: none !important; background: var(--qa-surface) !important; border-bottom: 1px solid var(--qa-border-soft); }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .nav-list { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; overflow-x: auto; margin: 0 !important; padding: 0 10px !important; gap: 2px; list-style: none; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .nav-list > li { flex: 0 0 auto; margin: 0 !important; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .nav-list > li:last-child { margin-left: auto !important; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .nav-list a { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px !important; font-size: 13.5px !important; font-weight: 600 !important; white-space: nowrap; color: var(--qa-muted) !important; background: transparent !important; border-radius: 0 !important; border-bottom: 3px solid transparent; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .nav-list a:hover { color: var(--qa-ink) !important; background: var(--qa-soft) !important; }
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .nav-list a.active,
+html[data-qa-embed][data-qa-app="qa_stock_control"] #sidebar .qa-tab-more.qa-on { color: var(--qa-ink) !important; font-weight: 700 !important; border-bottom-color: var(--qa-gold); }
+html[data-qa-embed][data-qa-app="qa_stock_control"] { --sidebar-width: 0px; }
+html[data-qa-tabs] :is(#tabbar, #tabsBar, #tabs, #sidebar) > .qa-tab-more,
+html[data-qa-tabs] nav.tabs > .qa-tab-more, html[data-qa-tabs] .tabs[role=tablist] > .qa-tab-more, html[data-qa-tabs] #sidebar nav > .qa-tab-more { margin-left: auto !important; }
+html[data-qa-tabs][data-qa-app="qa_daily_gemba"] .stickytop > .nav > .qa-tab-more { margin-left: auto !important; }
+html[data-qa-tabs][data-qa-app="qa_moc"] #sidebar nav > .nav-divider { display: none !important; }
+html[data-qa-tabs] .qa-help-btn { width: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; border-radius: 50% !important; display: inline-flex; align-items: center; justify-content: center; flex: none !important; }

@@ -1,0 +1,20 @@
+{
+  "url": "https://SAP-SERVER:50000/b1s/v1",
+  "company": "TEN_COMPANY_DB",
+  "user": "SAP_READONLY_USER",
+  "password": "DAT-MAT-KHAU-O-DAY",
+  "caFile": "",
+  "insecure": true,
+  "poStatusField": "",
+  "poStatusLabel": "PO Status",
+  "poOpenValues": ["", "Released"],   // chi dung khi poScope = "open"
+  "poScope": "all",                    // all = lay moi PO trong khoang ngay (mac dinh) | open = chi PO chua dong
+  "groupByBatch": false,               // false = moi dong 1 pallet SSCC theo template (mac dinh) | true = moi dong 1 Batch (QTY cong theo batch)
+  "palletSource": "goodsReceipt",
+  "ssccField": "",
+  "batchField": "BatchAttribute1",
+  "mnfField": "U_MnfDate",
+  "expField": "U_ExpirDate",
+  "lookbackDays": 90,
+  "sqlQueryName": ""
+}
