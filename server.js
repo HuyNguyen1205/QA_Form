@@ -1413,7 +1413,11 @@ async function createApp(pool) {
   const fold = x => String(x === undefined || x === null ? "" : x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "");
   function traceHits(sub, term) {
     const fm = T.get(sub.form_code, sub.form_version) || T.active(sub.form_code) || {}, out = [], t = fold(term);
-    const hit = (where, v) => { const x = fold(v); if (x && x.includes(t)) out.push({ where, value: String(v).slice(0, 80), exact: x === t }); };
+    // 06/12/2026: o nhieu dong (vd Batch code "SSCC: 033" / "63400140F1") -> so tung dong: tra Batch ra dung lo, khong phu thuoc dong SSCC
+    const hit = (where, v) => { const x = fold(v); if (!x || !x.includes(t)) return;
+      const lines = String(v).split(/\r?\n/).map(fold).filter(Boolean);
+      if (lines.length > 1 && !lines.some(l => l.includes(t))) return;            // chi khop khi noi 2 dong (vd duoi SSCC + dau Batch) -> bo
+      out.push({ where, value: String(v).replace(/\s*\r?\n\s*/g, " · ").slice(0, 80), exact: x === t || lines.some(l => l === t || l.replace(/^sscc:?/, "") === t) }); };
     for (const hd of fm.header || []) if (!["date", "shift"].includes(hd.key)) hit(hd.vi, (sub.header || {})[hd.key]);
     const ex = (sub.data || {}).extra || {};
     for (const fl of fm.fields || []) hit(fl.vi, ex[fl.k]);
