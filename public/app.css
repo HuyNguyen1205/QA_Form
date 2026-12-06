@@ -722,3 +722,17 @@ table.rec td textarea.autogrow.ml { white-space: pre-wrap; }
 .picker, .picker-r { min-width: 0; }
 .picker-r > *, .form-select, .finder-in { max-width: 100%; min-width: 0; }
 .selmeta { flex-wrap: wrap; } .selmeta .badge { white-space: normal; max-width: 100%; }
+/* 06/12/2026: cot thong tin mau (Tuan, Ngay thuc hien, Mo ta, PO, Batch, Ngay SX) gon lai, tieu de va chu dai tu xuong 2 dong.
+   O bang, trinh duyet bo qua min-width cua o -> dat min-width tren o nhap (giu cot khong bi ep nho hon) + width tren tieu de (khong bi gian rong) */
+table.rec.grid th.col-wk { width: 34px; }
+table.rec.grid th.col-d, table.rec.grid th.col-pdate { width: 78px; }
+table.rec.grid th.col-desc { width: 80px; }
+table.rec.grid th.col-po { width: 76px; }
+table.rec.grid th.col-batch { width: 90px; }
+table.rec.grid th:is(.col-wk, .col-d, .col-pdate, .col-desc, .col-po, .col-batch) { min-width: 0; font-size: 11.5px; padding-inline: 2px; }
+table.rec.grid td [data-col] { box-sizing: border-box; }
+table.rec.grid td [data-col="wk"] { min-width: 34px !important; padding-inline: 2px; text-align: center; }
+table.rec.grid td [data-col="d"], table.rec.grid td [data-col="pdate"] { min-width: 78px !important; padding-inline: 3px; font-size: 13px; }
+table.rec.grid td [data-col="desc"] { min-width: 80px !important; padding-inline: 3px; font-size: 13px; }
+table.rec.grid td [data-col="po"] { min-width: 76px !important; padding-inline: 3px; font-size: 13px; }
+table.rec.grid td [data-col="batch"] { min-width: 90px !important; padding-inline: 3px; font-size: 13px; overflow-wrap: anywhere; }

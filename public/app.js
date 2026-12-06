@@ -1810,7 +1810,8 @@
   }
 
   /* ---------- Bang nhap lieu dung chung (F.007 + cac bieu mau kind "grid") ---------- */
-  const recTh = c => h("th", { scope: "col", class: isNew("col:" + D.thTbl + ":" + c.k) ? "tpl-new" : null, title: isNew("col:" + D.thTbl + ":" + c.k) ? "Thay đổi ở phiên bản v" + D.form.version + " (hiệu lực " + fmtD(D.form.effective) + ")" : null },
+  // 06/12/2026: th co class col-<khoa> de CSS dat do rong tung cot
+  const recTh = c => h("th", { scope: "col", class: ["col-" + c.k, isNew("col:" + D.thTbl + ":" + c.k) ? "tpl-new" : ""].join(" ").trim(), title: isNew("col:" + D.thTbl + ":" + c.k) ? "Thay đổi ở phiên bản v" + D.form.version + " (hiệu lực " + fmtD(D.form.effective) + ")" : null },
     c.vi.replace(/^.* – /, ""), c.unit ? h("span", { class: "en" }, "(" + dispUnit(c.unit) + ")") : null);
   const hasNoCol = key => !(key === "qrows" && D.form.qBatch);            // F007 v2: cot "No." cua bang chat luong = Batch nhap tay
   function recTable(key, cols, groups) {
@@ -1820,7 +1821,7 @@
       groups = []; let i = 0;
       while (i < cols.length) {
         const c = cols[i];
-        if (!c.grp) { groups.push([[c.vi, c.unit ? h("span", { class: "en" }, "(" + c.unit + ")") : null], 1, true]); i++; continue; }
+        if (!c.grp) { groups.push([[c.vi, c.unit ? h("span", { class: "en" }, "(" + c.unit + ")") : null], 1, true, c.k]); i++; continue; }
         let n = 1; while (i + n < cols.length && cols[i + n].grp === c.grp) n++;
         groups.push([c.grp, n]); i += n;
       }
@@ -1831,7 +1832,7 @@
     draw();
     const delTh = rs => (D.edit ? h("th", { rowspan: rs }, h("span", { class: "vh" }, "Xóa")) : null);
     D.thTbl = key;
-    const top = groups ? h("tr", null, noCol ? h("th", { rowspan: "2" }, noTxt) : null, groups.map(g => h("th", { colspan: g[1] > 1 ? String(g[1]) : null, rowspan: g[1] === 1 && g[2] ? "2" : null }, g[0])), delTh("2")) : null;
+    const top = groups ? h("tr", null, noCol ? h("th", { rowspan: "2" }, noTxt) : null, groups.map(g => h("th", { colspan: g[1] > 1 ? String(g[1]) : null, rowspan: g[1] === 1 && g[2] ? "2" : null, class: g[3] ? "col-" + g[3] : null }, g[0])), delTh("2")) : null;
     const sub = groups ? h("tr", null, cols.filter((c, i) => !colIsSingle(groups, i)).map(recTh)) : h("tr", null, noCol ? h("th", null, noTxt) : null, cols.map(recTh), delTh());
     const maxRows = grid ? (tdef.maxRows || 30) : 200;
     const addLbl = grid ? "Thêm " + (tdef.rowLabel || "dòng").toLowerCase() : key === "rows" ? "Thêm mẻ rang" : "Thêm mẫu kiểm tra";
