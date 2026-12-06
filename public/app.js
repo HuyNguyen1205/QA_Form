@@ -848,7 +848,7 @@
      -> chon san nhom Lab; moi phieu MOI lap (khi con banner) duoc dien dong dau: Tuan, Ngay thuc hien, Mo ta mau, Batch code, Ngay san xuat */
   function kqStart(qsStr) {
     const p = new URLSearchParams(qsStr), q = {};
-    ["lab", "batch", "pdate", "d", "wk", "desc", "code", "name", "recipe"].forEach(k => { q[k] = (p.get(k) || "").trim(); });
+    ["lab", "batch", "sscc", "pdate", "d", "wk", "desc", "code", "name", "recipe"].forEach(k => { q[k] = (p.get(k) || "").trim(); });
     S.kq = q.batch ? q : null;
     if (S.kq) sessionStorage.setItem("qaf_kq", JSON.stringify(S.kq)); else sessionStorage.removeItem("qaf_kq");
     if (S.kq && (S.groups || []).some(g => g.id === q.lab)) S.grp = q.lab;
@@ -860,14 +860,14 @@
     const q = S.kq; if (!q) return null;
     const g = ((S.groups || []).find(x => x.id === q.lab) || {}).vi || q.lab;
     return h("div", { class: "alert alert-info kq-banner" },
-      h("div", null, h("b", null, "Nhập kết quả lô " + q.batch), " · ", g,
+      h("div", null, h("b", null, "Nhập kết quả lô " + q.batch), q.sscc ? " (SSCC " + q.sscc + ")" : "", " · ", g,
         h("div", { class: "muted" }, ["Mô tả mẫu: " + (q.desc || "—"), "Ngày sản xuất: " + (q.pdate || "—"), "Ngày thực hiện: " + q.d, "Tuần " + q.wk].join(" · ")),
         h("div", { class: "muted" }, "Chọn biểu mẫu bên trên — phiếu mới sẽ tự điền các thông tin này vào dòng đầu.")),
       h("button", { class: "btn btn-sm", type: "button", onclick: kqClear }, icon("x"), "Bỏ"));
   }
   function kqFill(doc) {
     const q = S.kq; if (!q || doc.form.kind !== "grid") return 0;
-    const V = { wk: q.wk, d: q.d, desc: q.desc, batch: q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };
+    const V = { wk: q.wk, d: q.d, desc: q.desc, batch: q.sscc ? "SSCC: " + q.sscc + "\n" + q.batch : q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };   // Batch code: dong SSCC mau luu o tren
     let n = 0;
     for (const f of doc.form.fields || []) if (f.k === "batch" && f.type !== "date" && !doc.data.extra[f.k]) { doc.data.extra[f.k] = q.batch; n++; }
     const t0 = (doc.form.tables || [])[0], r0 = t0 && (doc.data[t0.key] || [])[0];
@@ -1296,7 +1296,7 @@
     return t;
   }
   const growLater = t => setTimeout(() => growTa(t), 0);
-  const FREE_COL = c => c.type === "text" && /^(note|issue|action|product)$/.test(c.k);
+  const FREE_COL = c => c.type === "text" && /^(note|issue|action|product|batch|desc)$/.test(c.k);   // 06/12/2026: batch / desc tu xuong dong (Batch code co the kem dong SSCC)
   const shiftLbl = v => (!v ? "" : v === "HC" ? "Hành chính" : "Ca " + v);
   const hasShift = () => S.forms.some(f => !f.noHead);           // 12/11/2026: bieu mau QA khong co ca -> an loc / cot Ca
   const dayShift = r => fmtD(r.work_date) + (r.date_to && r.date_to !== r.work_date ? " – " + fmtD(r.date_to) : "") + (r.shift ? " · " + shiftLbl(r.shift) : "");   // phieu nhieu ngay: tu – den
@@ -2223,7 +2223,7 @@
       inp = h("select", { "aria-label": lbl, title: c.hint || null }, [h("option", { value: "" }, "–")].concat(opts.map(o => h("option", { value: o }, o))));
     }
     else if (c.type === "chk") inp = h("input", { type: "checkbox", class: "tick", "aria-label": lbl });
-    else if (FREE_COL(c)) inp = autoTa({ "aria-label": lbl, placeholder: "" });
+    else if (FREE_COL(c)) { inp = autoTa({ "aria-label": lbl, placeholder: "" }, { nl: c.k === "batch" }); if (c.k === "batch") inp.classList.add("ml"); }
     else inp = h("input", { type: "text", inputmode: c.type === "num" ? "decimal" : "text", "aria-label": lbl, title: c.hint || null, maxlength: "60",
       placeholder: !D.edit ? "" : c.ph ? c.ph.replace("{r}", String(i + 1)) : c.type === "hhmm" ? "hh:mm" : c.type === "date" ? "dd/mm/yyyy" : c.type === "cfu" ? "số, <10, -" : "" });
     if (c.type === "chk") inp.checked = !!row[k]; else inp.value = row[k] || "";

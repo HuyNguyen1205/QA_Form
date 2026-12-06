@@ -693,3 +693,32 @@ table.rec td select.wide { min-width: 110px; }
 .opt-t input { width: 100%; min-width: 160px; box-sizing: border-box; }
 table.cf-tbl td.ctr, table.cf-tbl th.ctr { text-align: center; }
 .trace-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+
+/* 06/12/2026: phieu vua man hinh — laptop: trang dung het be ngang, cot co lai vua khung; dien thoai: cot giu do rong doc duoc, cuon ngang trong bang */
+@media (min-width: 1000px) {
+  .wrap { width: calc(100% - 32px); max-width: 2000px; }
+  table.rec.grid { table-layout: auto; width: 100%; font-size: 13.5px; }
+  table.rec.grid thead th { min-width: 0; padding: 3px 4px; font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; }
+  table.rec.grid thead th .en { font-size: 11px; }
+  table.rec.grid td input, table.rec.grid td select, table.rec.grid td textarea.autogrow { min-width: 0; padding-inline: 4px; font-size: 13.5px; }
+  table.rec.grid td input.wide, table.rec.grid td textarea.autogrow.wide { min-width: 96px; }
+  table.rec.grid td select, table.rec.grid td input.cfu { min-width: 56px; }
+  table.rec.grid td.c-no, table.rec.grid td.replbl { padding: 0 3px; }
+  table.rec.grid td.del { width: 30px; }
+  table.rec.grid td.c-photo { min-width: 84px; }
+}
+@media (max-width: 999px) {
+  table.rec.grid thead th { min-width: 58px; padding: 3px 4px; font-size: 12px; line-height: 1.2; }
+  table.rec.grid td input, table.rec.grid td select, table.rec.grid td textarea.autogrow { min-width: 58px; padding-inline: 4px; font-size: 14px; }
+  table.rec.grid td input.wide, table.rec.grid td textarea.autogrow.wide { min-width: 110px; }
+  .tbl-paper { -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 600px) { .wrap { width: calc(100% - 16px); } }
+/* Batch code co the 2 dong (SSCC: ... / batch) */
+table.rec td textarea.autogrow.ml { white-space: pre-wrap; }
+/* nhan an (.vh, position:absolute) trong bang phai nam trong khung cuon cua bang, khong keo gian ca trang tren dien thoai */
+.tbl-paper, .sheet-scroll { position: relative; }
+/* o chon bieu mau: ten dai khong lam tran trang tren dien thoai */
+.picker, .picker-r { min-width: 0; }
+.picker-r > *, .form-select, .finder-in { max-width: 100%; min-width: 0; }
+.selmeta { flex-wrap: wrap; } .selmeta .badge { white-space: normal; max-width: 100%; }
