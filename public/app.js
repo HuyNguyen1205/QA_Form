@@ -1527,6 +1527,9 @@
   }
   /* ===== Vung chon hinh chu nhat o bang F.007: D.rsel = { tbl, ar, ac (o neo), fr, fc (o cuoi) } ===== */
   const recCols = tbl => (Core.tablesOf(D.form).find(t => t.key === tbl) || { cols: [] }).cols;
+  /* 06/12/2026: bang co dong con (lan 1 / lan 2...): 1 o chon = 1 mau x 1 cot; cot do lap gom moi dong con (k, k__2...) */
+  const selKeys = (tbl, col) => { if (!col) return []; const t = Core.tablesOf(D.form).find(x => x.key === tbl); return t && D.form.kind === "grid" ? Core.colKeys(t, col) : col.type === "calc" ? [] : [col.k]; };
+  const SUBSEP = " / ";
   const rr = (s0 = D.rsel) => ({ tbl: s0.tbl, r1: Math.min(s0.ar, s0.fr), r2: Math.max(s0.ar, s0.fr), c1: Math.min(s0.ac, s0.fc), c2: Math.max(s0.ac, s0.fc) });
   const rmulti = () => !!(D && D.rsel && (D.rsel.ar !== D.rsel.fr || D.rsel.ac !== D.rsel.fc));
   const rcount = () => { if (!rmulti()) return 0; const R = rr(); return (R.r2 - R.r1 + 1) * (R.c2 - R.c1 + 1); };
@@ -1584,9 +1587,10 @@
       if (R.r2 === R.r1) return toast("Chọn từ 2 dòng trở lên để điền xuống.", true);
       ensureRows(R.tbl, R.r2 + 1);
       for (let c = R.c1; c <= R.c2; c++) {
-        const col = cols[c]; if (!col || col.type === "calc") continue;
-        const v = (D.data[R.tbl][R.r1] || {})[col.k] || "";
-        for (let i = R.r1 + 1; i <= R.r2; i++) D.data[R.tbl][i][col.k] = v;
+        for (const k of selKeys(R.tbl, cols[c])) {
+          const v = (D.data[R.tbl][R.r1] || {})[k] || "";
+          for (let i = R.r1 + 1; i <= R.r2; i++) D.data[R.tbl][i][k] = v;
+        }
       }
       dirty(); D.redraws[R.tbl](); paintSel();
       return toast("Đã điền xuống " + (R.r2 - R.r1) + " dòng × " + (R.c2 - R.c1 + 1) + " cột");
@@ -1602,7 +1606,7 @@
       const R = rr(), cols = recCols(R.tbl), lines = [];
       for (let i = R.r1; i <= R.r2; i++) {
         const row = D.data[R.tbl][i] || {}, calc = Core.calcRow(D.form, R.tbl, row), cells = [];
-        for (let c = R.c1; c <= R.c2; c++) { const col = cols[c]; cells.push(!col ? "" : col.type === "calc" ? (calc[col.k] ?? "") : col.type === "chk" ? (row[col.k] ? "TRUE" : "FALSE") : row[col.k] || ""); }
+        for (let c = R.c1; c <= R.c2; c++) { const col = cols[c], ks = selKeys(R.tbl, col); cells.push(!col ? "" : col.type === "calc" ? (calc[col.k] ?? "") : col.type === "chk" ? (row[col.k] ? "TRUE" : "FALSE") : ks.length > 1 ? ks.map(k => row[k] || "").join(SUBSEP) : row[col.k] || ""); }
         lines.push(cells.join("\t"));
       }
       const text = lines.join("\n");
@@ -1663,10 +1667,13 @@
   function clearCells() {
     if (!D.rsel) return;
     const R = rr(), cols = recCols(R.tbl); ensureRows(R.tbl, R.r2 + 1);
-    for (let i = R.r1; i <= R.r2; i++) for (let c = R.c1; c <= R.c2; c++) { const col = cols[c]; if (col && col.type !== "calc") D.data[R.tbl][i][col.k] = ""; }
+    for (let i = R.r1; i <= R.r2; i++) for (let c = R.c1; c <= R.c2; c++) for (const k of selKeys(R.tbl, cols[c])) D.data[R.tbl][i][k] = "";
     dirty(); D.redraws[R.tbl](); paintSel(); toast("Đã xóa " + rcount() + " ô");
   }
   // Dan van ban (tab / xuong dong) vao bang F.007: o 1x1 dan vao ca vung chon; luoi nhieu o dan tu goc tren-trai cua vung chon
+  const putCell = (tbl, i, col, v) => { const ks = selKeys(tbl, col); if (!ks.length) return;
+    const parts = ks.length > 1 && String(v).includes(SUBSEP) ? String(v).split(SUBSEP).map(x => x.trim()) : null;   // "a / b" -> lan 1, lan 2
+    ks.forEach((k, j) => { D.data[tbl][i][k] = convVal(col, parts ? parts[j] ?? "" : v); }); };
   function pasteText(text, tbl, r0, c0) {
     const rect = rmulti() && (!tbl || D.rsel.tbl === tbl) ? rr() : null;
     if (rect) { tbl = rect.tbl; r0 = rect.r1; c0 = rect.c1; }
@@ -1679,12 +1686,12 @@
     if (one && rect) {                                            // 1 gia tri -> dien day vung chon
       nr = rect.r2 - rect.r1 + 1; nc = rect.c2 - rect.c1 + 1;
       ensureRows(tbl, rect.r2 + 1);
-      for (let i = rect.r1; i <= rect.r2; i++) for (let c = rect.c1; c <= rect.c2; c++) { const col = cols[c]; if (col && col.type !== "calc") D.data[tbl][i][col.k] = convVal(col, grid[0][0]); }
+      for (let i = rect.r1; i <= rect.r2; i++) for (let c = rect.c1; c <= rect.c2; c++) putCell(tbl, i, cols[c], grid[0][0]);
     } else {
       if (r0 + grid.length > 200) { toast("Tối đa 200 dòng.", true); return true; }
       nr = grid.length; nc = Math.max(...grid.map(g => g.length));
       ensureRows(tbl, r0 + nr);
-      grid.forEach((cells, r) => cells.forEach((v, j) => { const col = cols[c0 + j]; if (col && col.type !== "calc") D.data[tbl][r0 + r][col.k] = convVal(col, v); }));
+      grid.forEach((cells, r) => cells.forEach((v, j) => putCell(tbl, r0 + r, cols[c0 + j], v)));
       D.rsel = nr * Math.min(nc, cols.length - c0) > 1 ? { tbl, ar: r0, fr: r0 + nr - 1, ac: c0, fc: Math.min(cols.length - 1, c0 + nc - 1) } : D.rsel;
     }
     dirty(); D.redraws[tbl](); paintSel();
@@ -1744,7 +1751,7 @@
       const caretOk = dc === 0 || rmulti() || t.tagName === "SELECT" || (dc < 0 ? (t.selectionStart === 0 && t.selectionEnd === 0) : (t.selectionStart === t.value.length && t.selectionEnd === t.value.length));
       if (!caretOk) return;                                   // Shift+trai/phai trong o dang go chu: giu hanh vi chon chu
       e.preventDefault();
-      const ci = cols.findIndex(c => c.k === t.dataset.col);
+      const ci = cols.findIndex(c => c.k === String(t.dataset.col).replace(/__\d+$/, ""));
       if (!D.rsel || D.rsel.tbl !== tbl) D.rsel = { tbl, ar: Number(t.dataset.row), fr: Number(t.dataset.row), ac: ci, fc: ci };
       D.rsel.fr = Math.max(0, Math.min(D.data[tbl].length - 1, D.rsel.fr + dr));
       D.rsel.fc = Math.max(0, Math.min(cols.length - 1, D.rsel.fc + dc));
@@ -2101,9 +2108,9 @@
   function gridRow(key, cols, row, i, redraw) {
     const t = D.form.tables.find(x => x.key === key), n = Core.repN(t), multi = n > 1, calcs = {};
     const label = (t.rowLabel || "Dòng") + " " + (i + 1), rs = multi ? String(n) : null;
-    const tdA = ci => (multi ? {} : { "data-tbl": key, "data-row": String(i), "data-ci": String(ci) });
+    const tdA = ci => ({ "data-tbl": key, "data-row": String(i), "data-ci": String(ci) });   // 06/12/2026: ca bang co dong con cung keo chon duoc
     const trs = Array.from({ length: n }, (_, q) => h("tr", { "data-k": label, class: multi ? "rep rep-" + (q + 1) : null }));
-    trs[0].appendChild(h("td", Object.assign({ class: "c-no", rowspan: rs, title: !multi && D.edit ? "Bấm để chọn cả dòng · kéo / Shift+bấm để chọn nhiều dòng" : null }, tdA(-1)), String(i + 1)));
+    trs[0].appendChild(h("td", Object.assign({ class: "c-no", rowspan: rs, title: D.edit ? "Bấm để chọn cả dòng · kéo / Shift+bấm để chọn nhiều dòng" : null }, tdA(-1)), String(i + 1)));
     cols.forEach((c, ci) => {
       const rep = Core.isRepCol(t, c), js = rep ? Array.from({ length: n }, (_, q) => q + 1) : [1];
       for (const j of js) {
@@ -2230,7 +2237,7 @@
     if (c.type === "chk") inp.checked = !!row[k]; else inp.value = row[k] || "";
     if (inp.tagName === "TEXTAREA") growLater(inp);
     inp.disabled = !D.edit;
-    if (!multi) { inp.dataset.tbl = key; inp.dataset.row = String(i); }
+    inp.dataset.tbl = key; inp.dataset.row = String(i);
     inp.dataset.col = k; inp.dataset.gk = key; inp.dataset.ri = String(i);
     if (c.w) inp.classList.add("wide");
     if (c.type === "cfu") inp.classList.add("cfu");

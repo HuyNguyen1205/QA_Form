@@ -736,3 +736,9 @@ table.rec.grid td [data-col="d"], table.rec.grid td [data-col="pdate"] { min-wid
 table.rec.grid td [data-col="desc"] { min-width: 80px !important; padding-inline: 3px; font-size: 13px; }
 table.rec.grid td [data-col="po"] { min-width: 76px !important; padding-inline: 3px; font-size: 13px; }
 table.rec.grid td [data-col="batch"] { min-width: 90px !important; padding-inline: 3px; font-size: 13px; overflow-wrap: anywhere; }
+/* 06/12/2026: du lieu trong phieu can giua het */
+table.rec.grid td input, table.rec.grid td textarea, table.rec.grid td textarea.autogrow, table.rec.grid td select { text-align: center; text-align-last: center; }
+table.rec.grid td input::placeholder, table.rec.grid td textarea::placeholder { text-align: center; }
+table.rec.grid td.calc, table.rec.grid td.c-photo, table.rec.grid td.c-no { text-align: center; }
+/* bang co dong con: o dang chon to ca cac dong con */
+table.rec.grid.repgrid td.rsel { background: var(--info-bg) !important; }
