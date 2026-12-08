@@ -2414,12 +2414,12 @@
     D.sumRows = null;
     const sumTbl = f.summary && f.summary.length ? (() => {
       D.sumRows = f.summary.map(s => ({ s, val: h("td", { class: "sum-v" }, "–"), st: h("td", { class: "sum-st" }, "–") }));
-      D.sumHead = h("span", null, ""); D.sumCon = h("td", { class: "sum-st", colspan: "3" }, "–");
-      return h("div", { class: "grid-sec sum-sec" }, h("h4", { class: "grid-title" }, "Tóm tắt kết quả", D.sumHead),
+      D.sumHead = null; D.sumCon = h("td", { class: "sum-st", colspan: "4" }, "–");
+      return h("div", { class: "grid-sec sum-sec" }, h("h4", { class: "grid-title" }, "Results Summary"),
         h("table", { class: "paper sum-tbl" },
-          h("thead", null, h("tr", null, h("th", null, "Chỉ tiêu"), h("th", null, "Kết quả"), h("th", null, "Range (ngưỡng)"), h("th", null, "Trạng thái"))),
-          h("tbody", null, D.sumRows.map(x => h("tr", null, h("th", { scope: "row" }, x.s.vi), x.val, h("td", { class: "sum-r" }, x.s.range || ""), x.st)),
-            h("tr", { class: "sum-con" }, h("th", { scope: "row" }, "Kết luận"), D.sumCon))));
+          h("thead", null, h("tr", null, h("th", null, "Parameters"), h("th", null, "Result"), h("th", null, "Unit"), h("th", null, "Range"), h("th", null, "Status"))),
+          h("tbody", null, D.sumRows.map(x => h("tr", null, h("th", { scope: "row" }, x.s.vi), x.val, h("td", { class: "sum-u" }, x.s.unit || ""), h("td", { class: "sum-r" }, x.s.range || ""), x.st)),
+            h("tr", { class: "sum-con" }, h("th", { scope: "row" }, "Conclusion"), D.sumCon))));
     })() : null;
     return h("div", { class: "rec-wrap grid-wrap" }, f.fieldsTop ? h("div", { class: "grid-foot grid-top" }, flds) : null, sumTbl,
       sumTbl ? h("h3", { class: "grid-detail-h" }, "Số liệu chi tiết") : null, tables,   // fieldsTop: thong tin san pham o tren bang (Release)
@@ -2449,14 +2449,13 @@
         const get = k => { const v = k in ck.calc ? ck.calc[k] : r ? r[k] : null; return v === null || v === undefined || v === "" ? null : v; };
         const show = k => { const v = get(k); return v === null ? "–" : typeof v === "number" ? fmt(v, 2) : String(v); };
         const keys = [].concat(x.s.v), anyV = keys.some(k => get(k) !== null);
-        x.val.textContent = !anyV ? "–" : Array.isArray(x.s.v) ? keys.map((k, i) => (x.s.labels || [])[i] + ": " + show(k)).join(" · ") : show(keys[0]) + (x.s.unit ? " " + x.s.unit : "");
-        const st = !ck.measured || !keys.every(k => get(k) !== null) ? "" : ck.ng.length ? "Không đạt" : "Đạt";
-        if (st === "Đạt") ok++; else if (st) ng++;
-        x.st.textContent = st || "–"; x.st.className = "sum-st" + (st === "Đạt" ? " ok" : st ? " ng" : "");
+        x.val.textContent = !anyV ? "–" : Array.isArray(x.s.v) ? keys.map((k, i) => (x.s.labels || [])[i] + ": " + show(k)).join(" · ") : show(keys[0]);
+        const st = !ck.measured || !keys.every(k => get(k) !== null) ? "" : ck.ng.length ? "Fail" : "Pass";
+        if (st === "Pass") ok++; else if (st) ng++;
+        x.st.textContent = st || "–"; x.st.className = "sum-st" + (st === "Pass" ? " ok" : st ? " ng" : "");
       }
-      const n = D.sumRows.length, con = ng ? "Không đạt" : ok === n ? "Đạt" : "Chưa đủ";
-      D.sumHead.textContent = " — đã nhập " + (ok + ng) + "/" + n + " chỉ tiêu";
-      D.sumCon.textContent = con; D.sumCon.className = "sum-st" + (con === "Đạt" ? " ok" : con === "Không đạt" ? " ng" : "");
+      const n = D.sumRows.length, con = ng ? "Fail" : ok === n ? "Pass" : "Incomplete (" + (ok + ng) + "/" + n + ")";
+      D.sumCon.textContent = con; D.sumCon.className = "sum-st" + (con === "Pass" ? " ok" : con === "Fail" ? " ng" : "");
     }
   }
   // Dan vung o tu Excel (tab / xuong dong) vao bang me rang hoac bang mau, bat dau tu o dang chon; tu them dong

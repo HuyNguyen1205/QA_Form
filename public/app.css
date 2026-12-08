@@ -815,3 +815,5 @@ table.info-tbl td:nth-child(4) { width: 25%; }
 table.info-tbl td:nth-child(6) { width: 35%; }
 table.info-tbl td :is(input, textarea) { min-width: 0; }
 @media (max-width: 600px) { .grid-foot .gfields.has-info > .gft-row { flex-wrap: wrap; } }
+table.sum-tbl td.sum-u { text-align: center; white-space: nowrap; }
+table.sum-tbl tbody th { width: 26%; }
