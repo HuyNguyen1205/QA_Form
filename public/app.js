@@ -2404,11 +2404,12 @@
     })() : null;
     if (ex.adate && !ex.rdate) plusDaysFrom("adate");
     // 09/12/2026: o info:true -> bang "Thong tin mau" co dinh infoCols cap (nhan | o nhap) moi hang, nhu file Excel Full Report
-    const infoF = normalF.filter(x => x.info), restF = normalF.filter(x => !x.info), ic = f.infoCols || 3;
+    // titleSide: o nam cung hang voi tieu de muc (vd Analysis Date canh "Analytical information")
+    const infoF = normalF.filter(x => x.info), sideF = normalF.filter(x => x.titleSide), restF = normalF.filter(x => !x.info && !x.titleSide), ic = f.infoCols || 3;
     const infoTbl = infoF.length ? h("table", { class: "paper info-tbl" }, h("tbody", null,
       Array.from({ length: Math.ceil(infoF.length / ic) }, (_, i) => h("tr", null, [].concat(...infoF.slice(i * ic, i * ic + ic).map(x =>
-        [h("th", { scope: "row", "data-k": "f:" + x.k }, x.vi), h("td", null, fld(x, true))])))))) : null;
-    const flds = f.fields && f.fields.length ? h("div", { class: "gfields" + (mediaTbl ? " has-media" : "") + (infoTbl ? " has-info" : "") }, f.fieldsTitle ? h("b", { class: "gft" }, f.fieldsTitle) : null, infoTbl, restF.map(x => fld(x)), mediaTbl) : null;
+        [h("th", { scope: "row", "data-k": "f:" + x.k }, x.vi + ":"), h("td", null, fld(x, true))])))))) : null;
+    const flds = f.fields && f.fields.length ? h("div", { class: "gfields" + (mediaTbl ? " has-media" : "") + (infoTbl ? " has-info" : "") }, f.fieldsTitle ? (sideF.length ? h("div", { class: "gft-row" }, h("b", { class: "gft" }, f.fieldsTitle), sideF.map(x => fld(x))) : h("b", { class: "gft" }, f.fieldsTitle)) : null, infoTbl, restF.map(x => fld(x)), mediaTbl) : null;
     // 09/12/2026: "Tom tat ket qua" (Full Report): Chi tieu | Ket qua | Range | Trang thai + dong Ket luan; cap nhat trong recalcGrid
     D.sumRows = null;
     const sumTbl = f.summary && f.summary.length ? (() => {

@@ -805,3 +805,13 @@ table.sum-tbl td.sum-st.ok { color: #1a7f37; background: rgba(26, 127, 55, .10);
 table.sum-tbl td.sum-st.ng { color: #c62828; background: rgba(198, 40, 40, .10); }
 table.sum-tbl tr.sum-con th, table.sum-tbl tr.sum-con td { font-size: 15px; }
 .grid-detail-h { margin: 14px 0 4px; font-size: 16px; }
+/* 09/12/2026: Analytical information — Analysis Date cung hang tieu de; do rong cot theo %: cot gia tri 1 (mo ta / Product Name / MFG) rong nhat */
+.grid-foot .gfields.has-info > .gft-row { flex-basis: 100%; max-width: 920px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: nowrap; }
+.gft-row > .gft, .gft-row > .gf { flex: 0 0 auto; width: auto; margin: 0; }
+table.info-tbl { table-layout: auto; }
+table.info-tbl th { width: 1%; white-space: nowrap; }
+table.info-tbl td:nth-child(2) { width: 40%; }
+table.info-tbl td:nth-child(4) { width: 25%; }
+table.info-tbl td:nth-child(6) { width: 35%; }
+table.info-tbl td :is(input, textarea) { min-width: 0; }
+@media (max-width: 600px) { .grid-foot .gfields.has-info > .gft-row { flex-wrap: wrap; } }
