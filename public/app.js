@@ -865,6 +865,24 @@
         h("div", { class: "muted" }, "Chọn biểu mẫu bên trên — phiếu mới sẽ tự điền các thông tin này vào dòng đầu.")),
       h("button", { class: "btn btn-sm", type: "button", onclick: kqClear }, icon("x"), "Bỏ"));
   }
+  /* 09/12/2026: o tu suy ra trong "Thong tin mau":
+     custOf: Customer theo PO (bat dau 7 = INS, 6 = LDC; chi ghi de khi o trong / dang la gia tri tu dong)
+     ssccOf: SSCC = PO + 5 so — go 1 / 01 / 001 roi roi o -> PO00001; doi PO thi SSCC doi theo (giu 5 so cuoi) */
+  function infoDerive(form, ex, srcK, done) {
+    const digits = v => String(v || "").replace(/\D/g, "");
+    for (const y of form.fields || []) {
+      if (y.custOf && (!srcK || srcK === y.custOf)) {
+        const po = String(ex[y.custOf] || "").trim(), c = /^7/.test(po) ? "INS" : /^6/.test(po) ? "LDC" : "", cur = String(ex[y.k] || "").trim();
+        if (!cur || cur === "INS" || cur === "LDC") ex[y.k] = c;
+      }
+      if (y.ssccOf) {
+        const po = digits(ex[y.ssccOf]), s = String(ex[y.k] || "").trim();
+        if (!po || !s) continue;
+        if (/^\d{1,5}$/.test(s) && done && (!srcK || srcK === y.k || srcK === y.ssccOf)) ex[y.k] = po + s.padStart(5, "0");
+        else if (srcK === y.ssccOf && /^\d{6,}$/.test(s)) ex[y.k] = po + s.slice(-5);
+      }
+    }
+  }
   function kqFill(doc) {
     const q = S.kq; if (!q || doc.form.kind !== "grid") return 0;
     const V = { wk: q.wk, d: q.d, desc: q.desc, po: q.po, batch: q.sscc ? "SSCC: " + q.sscc + "\n" + q.batch : q.batch, pdate: q.pdate, mfg: q.pdate, lot: q.batch };   // Batch code: dong SSCC mau luu o tren
@@ -872,7 +890,13 @@
       V.name = q.desc; V.sdate = q.pdate;                    // Sampling date = MFG cua mau luu; PO lay nhu Chem Lab
     }
     let n = 0;
-    for (const f of doc.form.fields || []) if (f.k === "batch" && f.type !== "date" && !doc.data.extra[f.k]) { doc.data.extra[f.k] = q.batch; n++; }
+    const ex = doc.data.extra = doc.data.extra || {};
+    for (const f of doc.form.fields || []) {
+      if (ex[f.k]) continue;
+      if (f.kq && q[f.kq]) { ex[f.k] = q[f.kq]; n++; }                       // 09/12/2026: o "Thong tin mau" (Full Report) lay tu lo mau luu
+      else if (f.k === "batch" && f.type !== "date") { ex[f.k] = q.batch; n++; }
+    }
+    infoDerive(doc.form, ex, null, true);
     const t0 = (doc.form.tables || [])[0], r0 = t0 && (doc.data[t0.key] || [])[0];
     if (r0) for (const c of t0.cols) {
       const v = V[c.k]; if (!v || c.rep || String(r0[c.k] || "").trim()) continue;
@@ -2332,7 +2356,10 @@
     const fmtU = (v, u) => v === null || v === undefined ? "–" : Number(v).toLocaleString("en-US", { maximumFractionDigits: 3, useGrouping: false }) + (u ? " " + u : "");
     const tables = f.tables.map(t => [h("div", { class: "grid-sec" }, t.title ? h("h4", { class: "grid-title" }, t.title) : null, ...recTable(t.key, t.cols, null))]);
     const tot = (f.totals || []).map(t => { const v = h("b", { class: "tot-v" }, "–"); D.totEls[t.k] = [v, t]; return h("div", { class: "tot", title: t.formula || null }, h("span", { class: "tl" }, t.vi + (t.unit ? " (" + t.unit + ")" : "") + ":"), v); });
-    const fld = x => {
+    if (D.edit) for (const y of f.fields || []) if (y.today && !ex[y.k]) {        // 09/12/2026: Ngay phan tich = ngay mo phieu (sua duoc)
+      const d = new Date(); ex[y.k] = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); }
+    const showDerived = () => { for (const y of f.fields || []) if (y.custOf || y.ssccOf) { const el = document.querySelector('[data-fk="' + y.k + '"]'); if (el && el.value !== (ex[y.k] || "")) el.value = ex[y.k] || ""; } };
+    const fld = (x, bare) => {
       if (x.type === "sel") {
         const s = h("select", { disabled: !D.edit, "aria-label": x.vi }, [h("option", { value: "" }, "–")].concat((x.options || []).map(o => h("option", { value: o }, o))));
         s.value = ex[x.k] || ""; s.addEventListener("change", () => { ex[x.k] = s.value; dirty(); recalc(); });
@@ -2342,10 +2369,12 @@
         : h("input", { type: "text", inputmode: x.type === "num" ? "decimal" : "text", maxlength: x.type === "text" || !x.type ? "80" : "30", disabled: !D.edit, "aria-label": x.vi,
         placeholder: x.type === "date" ? "dd/mm/yyyy" : x.type === "hhmm" ? "hh:mm" : "", class: "" });
       inp.value = ex[x.k] || ""; if (x.wide) growLater(inp);
-      inp.addEventListener("input", () => { ex[x.k] = x.type === "num" ? inp.value.replace(",", ".") : inp.value; plusDaysFrom(x.k); dirty(); recalc(); });
+      inp.addEventListener("input", () => { ex[x.k] = x.type === "num" ? inp.value.replace(",", ".") : inp.value; plusDaysFrom(x.k); infoDerive(f, ex, x.k, false); showDerived(); dirty(); recalc(); });
+      if ((f.fields || []).some(y => y.ssccOf === x.k || y.k === x.k && y.ssccOf))
+        inp.addEventListener("change", () => { ex[x.k] = inp.value; infoDerive(f, ex, x.k, true); showDerived(); dirty(); });
       if (!x.wide) autoNow(inp, x.type);
-      if (x.media) { inp.dataset.fk = x.k; return inp; }
-      if (x.plusDays) inp.dataset.fk = x.k;
+      inp.dataset.fk = x.k;
+      if (x.media || bare) return inp;
       const lb = h("label", { class: "gf" + (x.wide ? " gf-wide" : ""), "data-k": "f:" + x.k }, h("span", { class: "tl" + (isNew("field:" + x.k) ? " tpl-new" : "") }, x.vi + (x.unit ? " (" + dispUnit(x.unit) + ")" : "") + ":"), inp);
       paintMark(lb, "extra:" + x.k);
       return lb;
@@ -2374,8 +2403,25 @@
         }))))));
     })() : null;
     if (ex.adate && !ex.rdate) plusDaysFrom("adate");
-    const flds = f.fields && f.fields.length ? h("div", { class: "gfields" + (mediaTbl ? " has-media" : "") }, f.fieldsTitle ? h("b", { class: "gft" }, f.fieldsTitle) : null, normalF.map(fld), mediaTbl) : null;
-    return h("div", { class: "rec-wrap grid-wrap" }, f.fieldsTop ? h("div", { class: "grid-foot grid-top" }, flds) : null, tables,   // fieldsTop: thong tin san pham o tren bang (Release)
+    // 09/12/2026: o info:true -> bang "Thong tin mau" co dinh infoCols cap (nhan | o nhap) moi hang, nhu file Excel Full Report
+    const infoF = normalF.filter(x => x.info), restF = normalF.filter(x => !x.info), ic = f.infoCols || 3;
+    const infoTbl = infoF.length ? h("table", { class: "paper info-tbl" }, h("tbody", null,
+      Array.from({ length: Math.ceil(infoF.length / ic) }, (_, i) => h("tr", null, [].concat(...infoF.slice(i * ic, i * ic + ic).map(x =>
+        [h("th", { scope: "row", "data-k": "f:" + x.k }, x.vi), h("td", null, fld(x, true))])))))) : null;
+    const flds = f.fields && f.fields.length ? h("div", { class: "gfields" + (mediaTbl ? " has-media" : "") + (infoTbl ? " has-info" : "") }, f.fieldsTitle ? h("b", { class: "gft" }, f.fieldsTitle) : null, infoTbl, restF.map(x => fld(x)), mediaTbl) : null;
+    // 09/12/2026: "Tom tat ket qua" (Full Report): Chi tieu | Ket qua | Range | Trang thai + dong Ket luan; cap nhat trong recalcGrid
+    D.sumRows = null;
+    const sumTbl = f.summary && f.summary.length ? (() => {
+      D.sumRows = f.summary.map(s => ({ s, val: h("td", { class: "sum-v" }, "–"), st: h("td", { class: "sum-st" }, "–") }));
+      D.sumHead = h("span", null, ""); D.sumCon = h("td", { class: "sum-st", colspan: "3" }, "–");
+      return h("div", { class: "grid-sec sum-sec" }, h("h4", { class: "grid-title" }, "Tóm tắt kết quả", D.sumHead),
+        h("table", { class: "paper sum-tbl" },
+          h("thead", null, h("tr", null, h("th", null, "Chỉ tiêu"), h("th", null, "Kết quả"), h("th", null, "Range (ngưỡng)"), h("th", null, "Trạng thái"))),
+          h("tbody", null, D.sumRows.map(x => h("tr", null, h("th", { scope: "row" }, x.s.vi), x.val, h("td", { class: "sum-r" }, x.s.range || ""), x.st)),
+            h("tr", { class: "sum-con" }, h("th", { scope: "row" }, "Kết luận"), D.sumCon))));
+    })() : null;
+    return h("div", { class: "rec-wrap grid-wrap" }, f.fieldsTop ? h("div", { class: "grid-foot grid-top" }, flds) : null, sumTbl,
+      sumTbl ? h("h3", { class: "grid-detail-h" }, "Số liệu chi tiết") : null, tables,   // fieldsTop: thong tin san pham o tren bang (Release)
       h("div", { class: "grid-foot" }, tot.length ? h("div", { class: "tots" }, tot) : null, f.fieldsTop ? null : flds),
       f.footNote ? h("div", { class: "foot-note" }, f.footNote.map(x => h("p", null, x))) : null,
       (f.totals || []).some(t => t.formula) || f.tables.some(t => t.cols.some(c => c.formula))
@@ -2394,6 +2440,23 @@
       });
     });
     for (const k in D.totEls) { const [el, t] = D.totEls[k]; el.textContent = fmt(R.totals[k], t.digits); }
+    if (D.sumRows) {                                                   // 09/12/2026: Tom tat ket qua (Full Report)
+      let ok = 0, ng = 0;
+      for (const x of D.sumRows) {
+        const t = D.form.tables.find(y => y.key === x.s.t), r = t && (D.data[t.key] || [])[0];
+        const ck = r ? Core.rowCheck(D.form, t, r) : { calc: {}, ng: [], measured: false };
+        const get = k => { const v = k in ck.calc ? ck.calc[k] : r ? r[k] : null; return v === null || v === undefined || v === "" ? null : v; };
+        const show = k => { const v = get(k); return v === null ? "–" : typeof v === "number" ? fmt(v, 2) : String(v); };
+        const keys = [].concat(x.s.v), anyV = keys.some(k => get(k) !== null);
+        x.val.textContent = !anyV ? "–" : Array.isArray(x.s.v) ? keys.map((k, i) => (x.s.labels || [])[i] + ": " + show(k)).join(" · ") : show(keys[0]) + (x.s.unit ? " " + x.s.unit : "");
+        const st = !ck.measured || !keys.every(k => get(k) !== null) ? "" : ck.ng.length ? "Không đạt" : "Đạt";
+        if (st === "Đạt") ok++; else if (st) ng++;
+        x.st.textContent = st || "–"; x.st.className = "sum-st" + (st === "Đạt" ? " ok" : st ? " ng" : "");
+      }
+      const n = D.sumRows.length, con = ng ? "Không đạt" : ok === n ? "Đạt" : "Chưa đủ";
+      D.sumHead.textContent = " — đã nhập " + (ok + ng) + "/" + n + " chỉ tiêu";
+      D.sumCon.textContent = con; D.sumCon.className = "sum-st" + (con === "Đạt" ? " ok" : con === "Không đạt" ? " ng" : "");
+    }
   }
   // Dan vung o tu Excel (tab / xuong dong) vao bang me rang hoac bang mau, bat dau tu o dang chon; tu them dong
   function pasteGrid(e, key, cols, rowIdx, colKey, redraw) {

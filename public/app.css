@@ -785,3 +785,23 @@ table.media-tbl td input, table.media-tbl tbody th.free input { width: 100%; min
 .grid-foot .gfields.has-media > .gf input { box-sizing: border-box; }
 /* o tu ghi ben phai hang PCA / BPW: du lieu can giua nhu cac o khac */
 table.media-tbl tbody th.free input { text-align: center; font-style: normal; font-weight: 400; }
+/* 09/12/2026: Full Report — "Thong tin mau" bo cuc co dinh 3 cap (nhan | gia tri) moi hang nhu file Excel */
+.grid-foot .gfields.has-info { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+.grid-foot .gfields.has-info > .gft, .grid-foot .gfields.has-info > .info-tbl { flex-basis: 100%; }
+table.info-tbl { width: 100%; max-width: 920px; border: 1px solid var(--grid); border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+table.info-tbl th, table.info-tbl td { border: 1px solid var(--grid); padding: 0; }
+table.info-tbl th { width: 120px; text-align: left; font-weight: 700; padding: 6px 10px; }
+table.info-tbl td :is(input, textarea) { width: 100%; resize: none; display: block; min-height: 34px; border: 0; padding: 0 8px; background: transparent; color: var(--sheet-ink); font: inherit; box-sizing: border-box; }
+@media (max-width: 700px) { table.info-tbl th { width: 90px; padding: 4px 6px; } }
+table.info-tbl td textarea { padding: 6px 8px; line-height: 1.35; }
+/* 09/12/2026: Full Report — Tom tat ket qua */
+table.sum-tbl { width: 100%; max-width: 920px; border: 1px solid var(--grid); border-collapse: collapse; font-size: 14px; }
+table.sum-tbl th, table.sum-tbl td { border: 1px solid var(--grid); padding: 6px 10px; text-align: left; }
+table.sum-tbl thead th { font-weight: 700; }
+table.sum-tbl tbody th { font-weight: 600; width: 30%; }
+table.sum-tbl td.sum-v { font-weight: 700; color: var(--sheet-ink); }
+table.sum-tbl td.sum-st { text-align: center; font-weight: 700; width: 110px; }
+table.sum-tbl td.sum-st.ok { color: #1a7f37; background: rgba(26, 127, 55, .10); }
+table.sum-tbl td.sum-st.ng { color: #c62828; background: rgba(198, 40, 40, .10); }
+table.sum-tbl tr.sum-con th, table.sum-tbl tr.sum-con td { font-size: 15px; }
+.grid-detail-h { margin: 14px 0 4px; font-size: 16px; }
