@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Phòng QA — iLD Coffee Vietnam</title>
+  <link rel="icon" type="image/png" href="assets/ild-logo.png">
+  <link rel="stylesheet" href="portal.css">
+  <script src="portal.js" defer></script>
+</head>
+<body class="deptpage">
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="brand" id="brandLink" href="#" aria-label="iLD Coffee Vietnam — tab đầu tiên">
+        <img class="logo" src="assets/ild-logo.png" alt="" width="60" height="35">
+        <span class="brand-name">iLD Coffee Vietnam<small id="deptTitle">Phòng QA</small></span>
+      </a>
+      <nav class="actions" aria-label="Tài khoản">
+        <span class="who"><span id="whoRole">Bản HTML</span><small id="whoName">không cần đăng nhập</small></span>
+        <button class="btn btn-ghost" id="btnManage" type="button" aria-expanded="false" aria-controls="permPanel">Quản lý tab</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="tabbar">
+    <div class="wrap">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Ứng dụng của phòng"></div>
+    </div>
+  </div>
+
+  <main class="deptmain" id="main">
+    <p class="note wrap" id="deptNote">Đang tải…</p>
+    <iframe id="appFrame" class="appframe" title="Nội dung ứng dụng" hidden></iframe>
+    <section id="permPanel" class="wrap perm" hidden aria-labelledby="appsHeading">
+      <h2 id="appsHeading">Tab (ứng dụng) của phòng</h2>
+      <p class="hint">Mỗi tab là một trang HTML trong thư mục <code>apps/</code> (hoặc một địa chỉ web). Chép trang HTML vào <code>apps/&lt;tên-thư-mục&gt;/index.html</code>, rồi thêm tab tại đây.
+        Tab thêm ở đây lưu trong trình duyệt này; muốn mọi người cùng thấy thì sửa danh sách <code>TABS</code> trong <code>portal.js</code>.</p>
+      <p class="msg" id="appsMsg" role="status"></p>
+      <div class="table-wrap"><table class="grid" id="appsTable"><thead><tr><th>Tab</th><th>Trang</th><th>Nguồn</th><th></th></tr></thead><tbody></tbody></table></div>
+      <form id="formApp" class="applist" autocomplete="off">
+        <input id="apSlug" type="text" placeholder="Thư mục trong apps/, vd: bbs — hoặc https://…" maxlength="200" aria-label="Thư mục hoặc địa chỉ" required>
+        <input id="apName" type="text" placeholder="Tên hiển thị của tab" maxlength="80" aria-label="Tên hiển thị" required>
+        <button type="submit" class="btn btn-main">Thêm tab</button>
+      </form>
+      <ul class="legend">
+        <li>Bản HTML không có đăng nhập và phân quyền: ai mở được thư mục này đều thấy mọi tab.</li>
+        <li>Phân quyền Không / Xem / Sửa / Quản lý tab chỉ có trên portal (cần máy chủ).</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
