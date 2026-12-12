@@ -33,4 +33,18 @@ wr(os.path.join(OUT, "mock", "templates.js"),
    "(function(){var module={exports:{}},exports=module.exports;\n" + rd(os.path.join(ROOT, "lib", "templates.js")) + "\nwindow.QAT=module.exports;})();")
 shutil.copy(os.path.join(DEV, "mock.js"), os.path.join(OUT, "mock", "mock.js"))
 wr(os.path.join(OUT, "_headers"), "/*\n  Cache-Control: no-cache\n  X-Robots-Tag: noindex\n")
+
+# Trang phong ban kieu portal -> site/portal/ (https://qa-form.pages.dev/portal/)
+# Ban web: tab QA Form = chinh trang nay (thu muc goc), tab Mau luu = https://fgs-mau-luu.pages.dev (du lieu dung chung).
+PORTAL = os.path.join(DEV, "portal")
+if os.path.isdir(PORTAL):
+    P = os.path.join(OUT, "portal")
+    os.makedirs(os.path.join(P, "assets"), exist_ok=True)
+    for f in ("index.html", "portal.css"):
+        shutil.copy(os.path.join(PORTAL, f), os.path.join(P, f))
+    shutil.copy(os.path.join(PUB, "img", "ild-logo.png"), os.path.join(P, "assets", "ild-logo.png"))
+    js = rd(os.path.join(PORTAL, "portal.js"))
+    js = js.replace('src: "apps/qa-form/index.html"', 'src: "../"').replace('src: "apps/mau-luu/index.html"', 'src: "https://fgs-mau-luu.pages.dev/"')
+    assert '"../"' in js and "fgs-mau-luu.pages.dev" in js, "portal.js: khong thay danh sach TABS de doi duong dan"
+    wr(os.path.join(P, "portal.js"), js)
 print("Da tao", OUT)
