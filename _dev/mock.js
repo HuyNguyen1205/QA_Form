@@ -1,5 +1,7 @@
 /* Gia lap API QA Form ngay trong trinh duyet (chi de xem / sua giao dien, KHONG dung that).
-   Du lieu luu localStorage "qaf_mock". Doi nguoi dung bang o chon o giua phia tren. */
+   Tren https://qa-form.pages.dev: phieu luu ONLINE (Cloudflare D1 qua /api/qaf/, xem _dev/_worker.js) -> moi may deu thay.
+   Khong co may chu (mo file local, _dev/serve.py, chua gan D1): luu localStorage "qaf_mock" nhu cu.
+   Doi nguoi dung bang o chon o giua phia tren. */
 (function () {
   "use strict";
   const T = window.QAT, Core = window.ChkCore;
@@ -42,13 +44,62 @@
       total: s.result && s.result.total, done: s.result && s.result.done });
   };
 
-  function call(method, url, body) {
+  /* ---- Luu online: cache phieu trong may, moi lenh tai phan thay doi (since=ver) roi ghi phieu bi doi ---- */
+  const API = "api/qaf/", CK = "qaf_online_cache";
+  let mode = null, cache = null, modePromise = null;
+  const loadCache = () => { try { const c = JSON.parse(localStorage.getItem(CK)); if (c && c.subs) return c; } catch (e) { /* bo qua */ } return { ver: 0, subs: {} }; };
+  const saveCache = () => { try { localStorage.setItem(CK, JSON.stringify(cache)); } catch (e) { /* day bo nho: lan sau tai lai tu may chu */ } };
+  async function sync() {
+    let r, j = null;
+    try { r = await fetch(API + "subs?since=" + cache.ver, { cache: "no-store" }); } catch (e) { const x = new Error("Mất kết nối mạng — chưa tải / lưu được phiếu. Kiểm tra mạng rồi thử lại."); x.status = 0; x.net = true; throw x; }
+    try { j = await r.json(); } catch (e) { /* khong phai JSON */ }
+    if (!r.ok || !j || !Array.isArray(j.rows)) { const x = new Error((j && (j.message || j.error)) || "Máy chủ lưu phiếu lỗi " + r.status); x.status = r.status; x.noServer = !j || j.error === "no-db"; throw x; }
+    if (j.max < cache.ver) { cache = { ver: 0, subs: {} }; return sync(); }      // du lieu tren may chu da bi xoa / lam lai
+    for (const x of j.rows) cache.subs[x.id] = { ver: x.ver, s: JSON.parse(x.body) };
+    cache.ver = Math.max(cache.ver, j.max); saveCache();
+  }
+  function detect() {
+    return modePromise || (modePromise = (async () => {
+      cache = loadCache();
+      try { await sync(); mode = "online"; }
+      catch (e) { if (e.noServer || location.protocol === "file:") mode = "local"; else { modePromise = null; throw e; } }
+      showMode(); return mode;
+    })());
+  }
+  async function callOnline(m, p, qs, b) {
+    for (let i = 0; i < 4; i++) {
+      await sync();
+      const list = Object.values(cache.subs).map(x => x.s);
+      const db = JSON.parse(JSON.stringify({ seq: list.reduce((a, s) => Math.max(a, s.id || 0), 0), subs: list }));
+      const before = m === "GET" ? null : new Map(db.subs.map(s => [s.id, JSON.stringify(s)]));
+      const out = route(m, p, qs, b, db);
+      if (!before) return out;
+      let conflict = false;
+      for (const s of db.subs) {
+        const body = JSON.stringify(s);
+        if (before.get(s.id) === body) continue;
+        const base = cache.subs[s.id] ? cache.subs[s.id].ver : 0;
+        let r, j = null;
+        try { r = await fetch(API + "commit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: s.id, base, body }) }); }
+        catch (e) { err(0, "Mất kết nối mạng — phiếu CHƯA được lưu. Kiểm tra mạng rồi bấm lại."); }
+        try { j = await r.json(); } catch (e) { /* khong phai JSON */ }
+        if (r.status === 409) { conflict = true; break; }
+        if (!r.ok) err(r.status, (j && j.error) || "Không lưu được lên máy chủ (lỗi " + r.status + ").");
+        cache.subs[s.id] = { ver: j.ver, s: JSON.parse(body) };
+      }
+      if (!conflict) { saveCache(); return out; }
+    }
+    err(409, "Phiếu vừa được người khác cập nhật. Tải lại trang để xem bản mới nhất.");
+  }
+
+  async function call(method, url, body) {
     const [path, qs0] = String(url).split("?");
     const qs = Object.fromEntries(new URLSearchParams(qs0 || ""));
     const p = path.replace(/^\/?api\//, "").split("/").map(decodeURIComponent);
-    const db = load();
-    const out = route(method, p, qs, body || {}, db);
-    return new Promise(res => setTimeout(() => res(JSON.parse(JSON.stringify(out === undefined ? {} : out))), 60));
+    let out;
+    if ((await detect()) === "online") out = await callOnline(method, p, qs, body || {});
+    else { out = route(method, p, qs, body || {}, load()); await new Promise(r => setTimeout(r, 60)); }
+    return JSON.parse(JSON.stringify(out === undefined ? {} : out));
   }
 
   function route(m, p, qs, b, db) {
@@ -127,6 +178,7 @@
     err(501, "Bản giả lập chưa hỗ trợ thao tác này: " + m + " " + p.join("/"));
   }
 
+  let showMode = () => {};
   window.ChkMock = { call, photoUrl: () => "data:," };
 
   // O chon nguoi dung + xoa du lieu thu
@@ -136,9 +188,19 @@
     const sel = document.createElement("select");
     for (const [k, v] of Object.entries(USERS)) { const o = document.createElement("option"); o.value = k; o.textContent = v.name; if (k === who) o.selected = true; sel.appendChild(o); }
     sel.onchange = () => { localStorage.setItem("qaf_mock_user", sel.value); location.reload(); };
-    const clr = document.createElement("button"); clr.textContent = "Xóa dữ liệu thử"; clr.style.marginLeft = "6px";
+    const clr = document.createElement("button"); clr.textContent = "Xóa dữ liệu thử"; clr.style.marginLeft = "6px"; clr.hidden = true;
     clr.onclick = () => { if (confirm("Xóa mọi phiếu thử trong trình duyệt này?")) { localStorage.removeItem(KEY); location.hash = "#/"; location.reload(); } };
-    box.append("GIẢ LẬP · ", sel, clr);
+    const st = document.createElement("span"); st.style.marginLeft = "6px"; st.textContent = "…";
+    box.append("Người dùng: ", sel, st, clr);
     document.body.appendChild(box);
+    showMode = () => {
+      const on = mode === "online";
+      st.textContent = on ? "● Lưu online" : "● Chỉ lưu trên máy này";
+      st.style.color = on ? "#1a7f37" : "#b35900"; st.style.fontWeight = "600";
+      st.title = on ? "Phiếu lưu trên máy chủ — mở trên máy / điện thoại khác đều thấy." : "Không có máy chủ lưu phiếu: phiếu chỉ nằm trong trình duyệt này.";
+      clr.hidden = on;
+    };
+    if (mode) showMode();
+    detect().catch(e => { st.textContent = "● " + e.message; st.style.color = "#c62828"; });
   });
 })();
