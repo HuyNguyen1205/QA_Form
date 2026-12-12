@@ -46,7 +46,7 @@ if os.path.isdir(PORTAL):
         shutil.copy(os.path.join(PORTAL, f), os.path.join(P, f))
     shutil.copy(os.path.join(PUB, "img", "ild-logo.png"), os.path.join(P, "assets", "ild-logo.png"))
     js = rd(os.path.join(PORTAL, "portal.js"))
-    js = js.replace('src: "apps/qa-form/index.html"', 'src: "../index.html"').replace('src: "apps/mau-luu/index.html"', 'src: "https://fgs-mau-luu.pages.dev/"')
+    js = js.replace('src: "apps/qa-form/index.html"', 'src: "../index.html"').replace('src: "apps/mau-luu/index.html"', 'src: "https://fgs-mau-luu.pages.dev/index.html"')
     assert '"../index.html"' in js and "fgs-mau-luu.pages.dev" in js, "portal.js: khong thay danh sach TABS de doi duong dan"
     wr(os.path.join(P, "portal.js"), js)
 print("Da tao", OUT)
