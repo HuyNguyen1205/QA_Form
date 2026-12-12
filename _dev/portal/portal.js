@@ -40,12 +40,24 @@ function show() {
   if (managing) { frame.hidden = true; note.hidden = true; renderApps(); return; }
   if (!t) { frame.hidden = true; note.hidden = false; note.textContent = "Chưa có tab nào. Bấm “Quản lý tab” để thêm."; return; }
   note.hidden = true; frame.hidden = false;
-  const src = srcOf(t);
+  let src = srcOf(t);
+  if (t.id === "qa_form" && pendingKq) { src = src.replace(/#.*$/, "") + "#/kq?" + pendingKq; pendingKq = null; }
   if (frame.dataset.src !== src) { frame.dataset.src = src; frame.src = src; }
   frame.title = t.name;
   document.title = t.name + " — Phòng QA — iLD Coffee Vietnam";
   if (location.hash.slice(1) !== t.id) history.replaceState(null, "", "#" + t.id);
 }
+
+/* Nut "Nhap KQ" cua tab Quan ly mau luu: app gui { type: "qaf-open", query } -> chuyen sang tab QA Form,
+   mo #/kq?<query> (QA Form chon san nhom Lab va dien san lo vao phieu moi). */
+let pendingKq = null;
+window.addEventListener("message", e => {
+  const d = e.data;
+  if (!d || d.type !== "qaf-open" || typeof d.query !== "string" || e.source !== $("appFrame").contentWindow) return;
+  if (!all().some(t => t.id === "qa_form")) return;
+  pendingKq = d.query;
+  if (location.hash === "#qa_form") show(); else location.hash = "qa_form";
+});
 
 function renderApps() {
   const tb = $("appsTable").tBodies[0];

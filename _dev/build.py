@@ -27,7 +27,7 @@ shutil.copytree(PUB, OUT)
 
 html = rd(os.path.join(PUB, "index.html"))
 inj = '<script src="mock/templates.js"></script>\n  <script src="mock/mock.js" defer></script>\n  <script src="app.js'
-html = html.replace('<script src="app.js', inj, 1).replace("<title>", "<title>[GIẢ LẬP] ", 1)
+html = html.replace('<script src="app.js', inj, 1)
 wr(os.path.join(OUT, "index.html"), html)
 wr(os.path.join(OUT, "mock", "templates.js"),
    "(function(){var module={exports:{}},exports=module.exports;\n" + rd(os.path.join(ROOT, "lib", "templates.js")) + "\nwindow.QAT=module.exports;})();")

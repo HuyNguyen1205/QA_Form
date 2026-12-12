@@ -158,7 +158,7 @@
         const r = evalOf(s); if (r.missing && r.missing.length) err(400, "Phiếu chưa đủ thông tin.", { missing: r.missing });
         Object.assign(s, { status: "submitted", result: r, ng_count: r.ng || 0, submitted_by: u.id, submitted_by_name: u.name, submitted_at: now() }); s.revision++; ev(s, "submit", b.comment);
       } else if (act === "approve") {
-        if (!decide(s)) err(403, "Bạn không được duyệt phiếu này (không tự duyệt phiếu mình lập / gửi — đổi người dùng ở ô GIẢ LẬP phía trên).");
+        if (!decide(s)) err(403, "Bạn không được duyệt phiếu này (không tự duyệt phiếu mình lập / gửi — đổi người dùng ở ô Người dùng phía trên).");
         Object.assign(s, { status: "approved", approved_by_name: u.name, approved_at: now() }); s.revision++; ev(s, "approve", b.comment);
       } else if (act === "return") {
         if (!decide(s)) err(403, "Bạn không được trả lại phiếu này.");
