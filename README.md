@@ -11,6 +11,14 @@ không có máy chủ, không có CSDL — phiếu thử chỉ lưu trong trình
 - Tạo bản tĩnh: `python _dev/build.py` → thư mục `site/`.
 - Cloudflare Pages: Build command `python _dev/build.py`, Build output directory `site`.
 
+## Bản web dùng tạm — phiếu lưu online (https://qa-form.pages.dev/portal/index.html)
+
+- Phiếu lưu trên Cloudflare D1 (database `qa-form-db`, binding `QAF_DB` của project Pages `qa-form`) → mở trên máy / điện thoại nào cũng thấy chung.
+- Máy chủ: `_dev/_worker.js` (`GET /api/qaf/subs?since=`, `POST /api/qaf/commit`, chống ghi đè theo `ver`). Logic phiếu chạy trong trình duyệt (`_dev/mock.js`).
+- Góc trên hiện "● Lưu online"; mở file local / `_dev/serve.py` thì hiện "● Chỉ lưu trên máy này" (localStorage như cũ).
+- Chưa có đăng nhập: ai có link cũng xem / sửa được, người dùng chọn ở ô "Người dùng". Không có ảnh đính kèm, không xuất Excel.
+- Sao lưu: Cloudflare → D1 → qa-form-db → Time Travel (khôi phục 30 ngày), hoặc mở `/api/qaf/subs?since=0` để lấy toàn bộ JSON.
+
 ## Bộ HTML giống trang phòng QA trên portal (`QA-Portal-HTML/`)
 
 Mở `QA-Portal-HTML/index.html` (nhấp đúp hoặc đặt cả thư mục lên web tĩnh): thanh trên cùng + hàng tab + iframe như trang `/qa/` của portal,
