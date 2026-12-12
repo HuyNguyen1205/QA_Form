@@ -55,6 +55,7 @@ window.addEventListener("message", e => {
   const d = e.data;
   if (!d || d.type !== "qaf-open" || typeof d.query !== "string" || e.source !== $("appFrame").contentWindow) return;
   if (!all().some(t => t.id === "qa_form")) return;
+  try { e.source.postMessage({ type: "qaf-open-ok" }, e.origin === "null" ? "*" : e.origin); } catch (x) { /* bo qua */ }
   pendingKq = d.query;
   if (location.hash === "#qa_form") show(); else location.hash = "qa_form";
 });
